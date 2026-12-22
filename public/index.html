@@ -6,61 +6,110 @@
 <title>Free game sound effects for AI agents: jump, coin, hit, game over</title>
 <link rel="canonical" href="https://anvolworks.com/games/">
 <meta name="description" content="606 free CC0 game sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win and more, in four matching styles.">
-<style>
-:root{color-scheme:light;--bg:#f4f6f1;--ink:#2e3530;--soft:#67706a;--line:#d9dfd6;--key:#2f6b4f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:920px;margin:0 auto;padding:56px 24px 80px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:16ch}
-p{margin:0;max-width:60ch}
-.lead{color:var(--soft)}
-h2{font-size:20px;margin:44px 0 4px}
-pre{margin:22px 0 0;padding:14px 16px;background:#e8ede4;border-radius:8px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace}
-.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin-top:14px}
-button{font:inherit;font-size:15px;text-align:left;padding:10px 12px;min-height:44px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer}
-button:hover{border-color:var(--key)}
-button:focus-visible{outline:2px solid var(--key);outline-offset:2px}
-button.on{background:var(--key);border-color:var(--key);color:#fff}
-.more{line-height:2;max-width:none}footer{margin-top:56px;color:var(--soft);font-size:15px}
-a{color:var(--key)}
-</style>
-<main>
-<nav style="font-size:15px;margin-bottom:26px"><a href="/">Video sounds</a> · <strong>Game sounds</strong> · <a href="/3d-models/">3D models</a></nav>
-<h1>Game sound effects your agent can fetch</h1>
-<p class="lead">Tell your coding agent what happens in your game. It gets a matching set of real sounds, already leveled, free for commercial use.</p>
-<pre id="add">claude mcp add --transport http game-sfx https://anvolworks.com/games/mcp</pre>
-<div id="sets"></div>
+<link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>.hero{padding:40px 0 0}.pitch{display:grid;grid-template-columns:1.15fr .85fr;gap:32px 64px;align-items:end;margin-bottom:40px}.stack>*+*{margin-top:12px}
+.two{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px 64px}
+.film{position:relative;border-radius:16px;overflow:hidden;background:var(--sun)}.film canvas{display:block;width:100%;height:clamp(300px,40vw,460px);cursor:pointer;touch-action:manipulation}
+#play{position:absolute;left:50%;top:24%;translate:-50%;white-space:nowrap}#play[hidden]{display:none}
+.deck{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:16px}.styles{display:flex;flex-wrap:wrap;gap:4px;background:var(--raise);padding:4px;border-radius:12px}
+.styles button{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--soft);font:500 15px/1 "Instrument Sans",sans-serif;cursor:pointer;transition:background-color .15s var(--ease)}.styles button:hover{color:var(--ink)}.styles [aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(37,34,28,.12)}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-top:32px}
+.set button{display:grid;gap:10px;text-align:left;padding:14px 16px 12px;border:0;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:500 15px/1.2 "Instrument Sans",sans-serif;cursor:pointer;transition:background-color .15s var(--ease)}.set button:hover{background:#fff}.set svg{width:100%;height:28px;fill:#b3a88f}.set .on{background:var(--desk);color:#f0eadd}.set .on svg{fill:var(--sun)}
+@media(max-width:860px){.pitch,.two{grid-template-columns:minmax(0,1fr)}.styles button{padding:0 12px}}</style>
+
+<header class="wrap"><nav class="top" aria-label="Main"><a class="logo" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#a33a2a"/><path d="M6 5.5l7.5 5.5L6 16.500z" fill="#fcfaf5"/><path d="M15 7.500h1.500v7H15z" fill="#f2c14e"/></svg>Anvol Works</a><a href="/">Video<span> sounds</span></a><a href="/games/" aria-current="page">Game<span> sounds</span></a><a href="/3d-models/">3D<span> models</span></a><a href="/agent-check">Agent check</a></nav></header>
+<main class="wrap">
+<div class="hero">
+<div class="pitch"><h1>Give your game its sound</h1>
+<div class="stack"><p class="lead">Tell your coding agent what happens in the game. It fetches a matching set of real sounds, already leveled and free to sell with.</p>
+<div class="code"><pre id="add">claude mcp add --transport http game-sfx https://anvolworks.com/games/mcp</pre></div></div></div>
+<div class="film"><canvas id="game" role="img" aria-label="A small running game. Every jump, coin and hit plays a sound from the chosen style"></canvas><button id="play" class="btn">Play with sound</button></div>
+<div class="deck"><div class="styles" id="styles" role="group" aria-label="Style"></div><p class="soft" id="about"></p></div>
+</div>
+<section><h2>Every event in this style</h2><p class="soft" style="margin-top:12px">Free for commercial games, no credit needed. Click again for another take</p><div class="set" id="set"></div></section>
+<section><div class="two">
 <!-- links -->
 <h2>Download</h2>
 <p><a href="/games/sounds-list">Every sound sorted by game event, with MP3 links</a></p>
 <!-- /links -->
-<footer>Made by Anvol, Inc. Updated December 22, 2026. <a href="https://github.com/ChrisWu132/game-sfx">Source on GitHub</a>. 606 sounds by <a href="https://kenney.nl">Kenney</a>, released as CC0. Trimmed and leveled here. Not affiliated with Kenney. <a href="/games/privacy">Privacy</a></footer>
+</div></section>
 </main>
+<footer class="wrap"><div class="foot"><nav aria-label="More"><a href="/agent-check">Agent check</a><a href="/games/sounds-list">All game sounds</a><a href="https://github.com/ChrisWu132/game-sfx">GitHub</a><a href="/games/privacy">Privacy</a><a href="mailto:chris@anvol.dev">chris@anvol.dev</a></nav><p>Made by Anvol, Inc. Updated December 22, 2026. 606 sounds by <a href="https://kenney.nl">Kenney</a>, released as CC0. Trimmed and leveled here. Not affiliated with Kenney.</p></div></footer>
 <script>
-document.getElementById("add").textContent = `claude mcp add --transport http game-sfx ${location.origin}/games/mcp`;
-const rpc = (method, params) => fetch("/games/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then((r) => r.json()).then((r) => r.result);
-const label = (s) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
-const player = new Audio();
-let on;
+const $ = (s) => document.querySelector(s), label = (s) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+$("#add").textContent = `claude mcp add --transport http game-sfx ${location.origin}/games/mcp`;
+// us=1 keeps this page's own calls out of the usage numbers
+const rpc = (method, params) => fetch("/games/mcp?us=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then((r) => r.json()).then((r) => r.result);
+let style, about, waves, kits = {}, ctx, bufs = {}, turns = {};
+const path = (u) => new URL(u).pathname, takes = (s) => [s.url, ...(s.alternates || [])];
+const buffer = (u) => (bufs[u] ||= fetch(path(u)).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)));
+async function sound(name, gain = .6) {
+  const s = kits[style].find((s) => s.event === name); if (!s || !ctx) return;
+  const all = takes(s), b = await buffer(all[turns[name] = ((turns[name] ?? -1) + 1) % all.length]), src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = b; g.gain.value = gain; src.connect(g).connect(ctx.destination); src.start();
+}
+
+// The game. Units are player widths. It jumps by itself until you do.
+const cv = $("#game"), SPIKES = [9, 16, 23.5, 31, 40, 47], END = 54, SPEED = 6, UP = 13, FALL = 40;
+const COINS = SPIKES.flatMap((x) => [[x - .8, 2.3], [x + .3, 2.7], [x + 1.4, 2.3]]).concat([[12.5, .6], [13.5, .6], [27, .6], [28, .6], [43.5, .6], [44.5, .6]]), STAR = [35.5, .7];
+let me, last, raf, auto = true;
+const fresh = () => ({ x: 0, y: 0, v: 0, got: new Set(), star: false, hurt: -9, hit: new Set(), done: false, said: [] });
+const say = (name, gain) => { me.said.push([label(name), me.x, me.y + 1.5]); sound(name, gain); };
+const jump = () => { if (me.y === 0 && !me.done) { me.v = UP; me.y = .001; say("jump", .5); } };
+function tick(dt) {
+  if (me.done) return;
+  me.x += SPEED * dt;
+  if (me.y > 0) { me.y += me.v * dt; me.v -= FALL * dt; if (me.y <= 0) { me.y = me.v = 0; sound("land", .3); } }
+  if (auto && SPIKES.some((x) => x - me.x > 1.2 && x - me.x < 1.6)) jump();
+  COINS.forEach(([x, y], i) => { if (!me.got.has(i) && Math.abs(x - me.x - .5) < .75 && Math.abs(y - me.y - .5) < .95) { me.got.add(i); say("coin", .4); } });
+  if (!me.star && Math.abs(STAR[0] - me.x) < .7 && me.y < 1.2) { me.star = true; say("powerup"); }
+  SPIKES.forEach((x) => { if (!me.hit.has(x) && Math.abs(x - me.x) < .7 && me.y < .5) { me.hit.add(x); me.hurt = me.x; say("hurt"); } });
+  if (me.x >= END) { me.done = true; say("win"); $("#play").textContent = "Play again"; setTimeout(() => { if (me.done) $("#play").hidden = false; }, 900); }
+}
+function draw() {
+  const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext("2d"), u = Math.max(30, Math.min(w / 17, h / 7)), base = h - u * 1.5, cam = me.x - w / u * .28;
+  const X = (x) => (x - cam) * u, Y = (y) => base - y * u, box = (x, y, bw, bh, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(X(x), Y(y + bh), bw * u, bh * u, r * u); g.fill(); };
+  g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = "#f2c14e"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#e6b23c"; for (let i = Math.floor(cam * .4 / 5) - 1; i < cam * .4 / 5 + w / u / 5 + 1; i++) { const t = [2.1, 3.2, 1.5, 2.6][((i % 4) + 4) % 4]; g.beginPath(); g.roundRect((i * 5 - cam * .4) * u, base - t * u, 3.6 * u, t * u + 9, .3 * u); g.fill(); }
+  g.fillStyle = "#2a2620"; g.fillRect(0, base, w, h - base); g.fillStyle = "#3b362d"; for (let i = Math.floor(cam / 2) * 2; i < cam + w / u + 2; i += 2) g.fillRect(X(i), base + u * .55, u * .7, 3);
+  for (const x of SPIKES) { g.fillStyle = "#2a2620"; for (const k of [0, .5]) { g.beginPath(); g.moveTo(X(x + k), base); g.lineTo(X(x + k + .25), Y(.8)); g.lineTo(X(x + k + .5), base); g.fill(); } }
+  COINS.forEach(([x, y], i) => { if (me.got.has(i)) return; g.fillStyle = "#fcfaf5"; g.beginPath(); g.ellipse(X(x), Y(y), u * .26, u * .3, 0, 0, 7); g.fill(); g.fillStyle = "#a33a2a"; g.fillRect(X(x) - u * .04, Y(y) - u * .14, u * .08, u * .28); });
+  if (!me.star) { g.fillStyle = "#a33a2a"; g.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? .22 : .5) * u, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(X(STAR[0]) + r * Math.cos(a), Y(STAR[1]) + r * Math.sin(a)); } g.fill(); }
+  box(END + 1.4, 0, .12, 4.2, 0, "#2a2620"); box(END + 1.52, 3, 1.7, 1.1, .1, "#a33a2a");
+  const s = me.star ? 1.25 : 1, blink = me.x - me.hurt < 2 && Math.floor(me.x * 4) % 2;
+  if (!blink) { box(me.x, me.y, s, s, .2, "#a33a2a"); box(me.x + .5 * s, me.y + .5 * s, .14, .24, .06, "#fcfaf5"); box(me.x + .76 * s, me.y + .5 * s, .14, .24, .06, "#fcfaf5"); }
+  g.font = `500 ${Math.max(12, u * .24)}px "JetBrains Mono",monospace`; g.fillStyle = "#2a2620"; const said = me.said.at(-1); if (said && (me.done || me.x - said[1] < 2.5)) g.fillText(said[0], X(me.x), Y(me.y + s + .3));
+}
+function loop(t) { const dt = Math.min(.033, (t - last) / 1000 || 0); last = t; tick(dt); draw(); if (!me.done) raf = requestAnimationFrame(loop); }
+async function start() {
+  ctx ||= new AudioContext(); await ctx.resume(); $("#play").hidden = true; cancelAnimationFrame(raf);
+  await Promise.all(["jump", "land", "coin", "powerup", "hurt", "win"].flatMap((n) => { const s = kits[style].find((s) => s.event === n); return s ? takes(s).map(buffer) : []; }));
+  me = fresh(); auto = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+const press = () => { if ($("#play").hidden && me && !me.done) { auto = false; jump(); } };
+cv.addEventListener("pointerdown", press);
+addEventListener("keydown", (e) => { if (e.code === "Space" && $("#play").hidden && !me.done && !e.target.closest(".set,.styles,.code,a")) { e.preventDefault(); press(); } });
+
+let on; const one = new Audio(); one.onended = () => on?.classList.remove("on");
+async function show() {
+  kits[style] ||= (await rpc("tools/call", { name: "get_game_sounds", arguments: { events, style } })).structuredContent.sounds.filter((s) => !s.note);
+  document.querySelectorAll("#styles button").forEach((b) => b.setAttribute("aria-pressed", b.value === style)); $("#about").textContent = label(about[style]);
+  $("#set").replaceChildren(...kits[style].map((s) => { const b = document.createElement("button"), a = waves[path(s.url).replace("/games/sounds/", "").replace(".mp3", "")] || [], all = takes(s); let n = 0;
+    b.innerHTML = `<svg viewBox="0 0 110 28" preserveAspectRatio="none" aria-hidden="true">${a.map((v, i) => `<rect x="${i * 5}" y="${28 - Math.max(1, v / 99 * 28)}" width="3.6" height="${Math.max(1, v / 99 * 28)}"/>`).join("")}</svg>`; b.prepend(label(s.event));
+    b.onclick = () => { on?.classList.remove("on"); on = b; b.classList.add("on"); one.src = path(all[n++ % all.length]); one.play(); }; return b; }));
+}
+let events;
 (async () => {
-  const p = (await rpc("tools/list")).tools[0].inputSchema.properties;
-  const events = p.events.description.match(/Known events: ([^.]+)\./)[1].split(", ");
-  const about = Object.fromEntries(p.style.description.split(/\. (?=\w+: )/).map((s) => s.split(/: (.*)/s)));
-  for (const style of p.style.enum) {
-    const { sounds } = (await rpc("tools/call", { name: "get_game_sounds", arguments: { events, style } })).structuredContent;
-    const box = document.createElement("section");
-    const h = document.createElement("h2"); h.textContent = label(style);
-    const d = document.createElement("p"); d.className = "lead"; d.textContent = about[style];
-    const set = document.createElement("div"); set.className = "set";
-    for (const s of sounds.filter((s) => !s.note)) {
-      const b = document.createElement("button"); b.textContent = label(s.event);
-      const takes = [s.url, ...(s.alternates || [])]; let n = 0;
-      b.onclick = () => { on?.classList.remove("on"); on = b; b.classList.add("on"); player.src = takes[n++ % takes.length]; player.play(); };
-      set.append(b);
-    }
-    box.append(h, d, set); document.getElementById("sets").append(box);
-  }
+  me = fresh(); me.x = 9.3; me.y = 1.5; me.got.add(0); me.said = [["Jump", 9, 1]]; draw(); document.fonts.ready.then(draw);
+  addEventListener("resize", draw);
+  const [list, w] = await Promise.all([rpc("tools/list"), fetch("/games/waves.json").then((r) => r.json())]); waves = w;
+  const p = list.tools[0].inputSchema.properties; events = p.events.description.match(/Known events: ([^.]+)\./)[1].split(", ");
+  about = Object.fromEntries(p.style.description.split(/\. (?=\w+: )/).map((s) => s.split(/: (.*)/s))); style = p.style.enum[0];
+  $("#styles").append(...p.style.enum.map((s) => { const b = document.createElement("button"); b.value = s; b.textContent = label(s); b.onclick = async () => { style = s; await show(); start(); }; return b; }));
+  await show(); $("#play").onclick = start;
 })();
-player.onended = () => on?.classList.remove("on");
+document.querySelectorAll(".code").forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = "Copy"; b.onclick = async () => { await navigator.clipboard.writeText(c.querySelector("pre").textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); }; c.append(b); });
 </script>
 </html>
