@@ -3,8 +3,8 @@
   "name": "io.github.ChrisWu132/game-sound-effects",
   "title": "Game Sound Effects",
   "description": "606 real CC0 sound effects for games: jump, coin, hit, explosion, UI clicks. Matching sets as MP3.",
-  "version": "0.1.1",
-  "websiteUrl": "https://game-sfx.chriswhp04.workers.dev",
+  "version": "0.1.2",
+  "websiteUrl": "https://anvolworks.com/games",
   "repository": {
     "url": "https://github.com/ChrisWu132/game-sfx",
     "source": "github"
@@ -12,12 +12,12 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://game-sfx.chriswhp04.workers.dev/mcp"
+      "url": "https://anvolworks.com/games/mcp"
     }
   ],
   "icons": [
     {
-      "src": "https://game-sfx.chriswhp04.workers.dev/icon.png",
+      "src": "https://anvolworks.com/games/icon.png",
       "mimeType": "image/png",
       "sizes": [
         "512x512"

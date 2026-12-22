@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://game-sfx.chriswhp04.workers.dev/sitemap.xml

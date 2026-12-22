@@ -1,7 +1,7 @@
 // Writes the page with every game event, the sitemap and llms.txt into public/. Run with `npm run page`.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const { events, styles } = JSON.parse(readFileSync("events.json", "utf8")), index = JSON.parse(readFileSync("public/index.json", "utf8"));
-const HOST = "https://game-sfx.chriswhp04.workers.dev", REPO = "https://github.com/ChrisWu132/game-sfx";
+const HOST = "https://anvolworks.com/games", REPO = "https://github.com/ChrisWu132/game-sfx";
 const cap = (s) => s[0].toUpperCase() + s.slice(1), esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"), pre = (s) => `<pre>${esc(s.trim())}</pre>`;
 // Same rule as the server: one exact file, or every numbered take of it.
 const takes = (p) => index.filter((s) => (/\d$/.test(p) ? s.id === p : s.id.startsWith(p) && /^[-_]?\d*$/.test(s.id.slice(p.length)))).slice(0, 5);
@@ -53,13 +53,13 @@ writeFileSync("public/sounds-list.html", `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/icon.png">
+<link rel="icon" href="/games/icon.png">
 <link rel="canonical" href="${HOST}/sounds-list">
 <title>${title}</title>
 <meta name="description" content="${d}">
 <style>${CSS}</style>
 <main>
-<nav><a href="/">Game Sound Effects</a> · <a href="${REPO}">GitHub</a></nav>
+<nav><a href="/">Video sounds</a> · <a href="/games/">Game sounds</a> · <a href="/3d-models/">3D models</a> · <a href="${REPO}">GitHub</a></nav>
 <h1>Free game sound effects, sorted by what happens in the game</h1>
 <p>${count} MP3 files for ${names.length} game events, in four styles: ${Object.keys(styles).join(", ")}. All CC0, by <a href="https://kenney.nl">Kenney</a>: use them in commercial games without credit. We trimmed the silence, evened out the loudness and sorted them.</p>
 <p class="more">${names.map((n) => `<a href="#${slug(n)}">${ABOUT[n][0]}</a>`).join(" · ")}</p>
@@ -68,8 +68,8 @@ writeFileSync("public/sounds-list.html", `<!doctype html>
 ${pre(`claude mcp add --transport http game-sfx ${HOST}/mcp\ncodex mcp add game-sfx --url ${HOST}/mcp`)}
 ${rows.map(([n, r]) => `<h2 id="${slug(n)}">${ABOUT[n][0]}</h2>
 <p>${ABOUT[n][1]}</p>
-<div class="takes">${r.map((t) => `<div><button data-src="/sounds/${t.id}.mp3">${cap(t.s)} ${t.i}</button><a href="/sounds/${t.id}.mp3" download="${t.s}-${n}-${t.i}.mp3" aria-label="Download ${t.s} ${ABOUT[n][0].toLowerCase()} ${t.i}">MP3</a><small>${t.seconds} s</small></div>`).join("")}</div>`).join("\n")}
-<footer>Not affiliated with Kenney. Sorted by Anvol, Inc., December 22, 2026. <a href="/privacy">Privacy</a></footer>
+<div class="takes">${r.map((t) => `<div><button data-src="/games/sounds/${t.id}.mp3">${cap(t.s)} ${t.i}</button><a href="/games/sounds/${t.id}.mp3" download="${t.s}-${n}-${t.i}.mp3" aria-label="Download ${t.s} ${ABOUT[n][0].toLowerCase()} ${t.i}">MP3</a><small>${t.seconds} s</small></div>`).join("")}</div>`).join("\n")}
+<footer>Not affiliated with Kenney. Sorted by Anvol, Inc., December 22, 2026. <a href="/games/privacy">Privacy</a></footer>
 </main>
 <script>
 const player = new Audio(); let on;
@@ -81,10 +81,9 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-sr
 const home = readFileSync("public/index.html", "utf8");
 writeFileSync("public/index.html", home.replace(/<!-- links -->[\s\S]*?<!-- \/links -->/, `<!-- links -->
 <h2>Download</h2>
-<p><a href="/sounds-list">Every sound sorted by game event, with MP3 links</a></p>
+<p><a href="/games/sounds-list">Every sound sorted by game event, with MP3 links</a></p>
 <!-- /links -->`));
 writeFileSync("public/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/sounds-list"].map((p) => `<url><loc>${HOST}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
-writeFileSync("public/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${HOST}/sitemap.xml\n`);
 writeFileSync("public/llms.txt", `# Game Sound Effects
 
 > 606 free CC0 sound effects for games by Kenney, trimmed and leveled, sorted by what happens in the game and by style.

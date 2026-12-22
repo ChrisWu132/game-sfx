@@ -4,18 +4,18 @@
 
 Tell the agent what happens in your game and pick a style. It gets one matching set, already trimmed and leveled, with direct MP3 links and a command that downloads them all. CC0: free for commercial games, no credit required.
 
-[Listen to every sound](https://game-sfx.chriswhp04.workers.dev)
+[Listen to every sound](https://anvolworks.com/games)
 
 ## Connect
 
 ```bash
-claude mcp add --transport http game-sfx https://game-sfx.chriswhp04.workers.dev/mcp
+claude mcp add --transport http game-sfx https://anvolworks.com/games/mcp
 ```
 
 Codex:
 
 ```bash
-codex mcp add game-sfx --url https://game-sfx.chriswhp04.workers.dev/mcp
+codex mcp add game-sfx --url https://anvolworks.com/games/mcp
 ```
 
 Any client that speaks MCP over HTTP works. No account, no key.
