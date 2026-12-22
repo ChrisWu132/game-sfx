@@ -28,13 +28,13 @@ a{color:var(--key)}
 <nav style="font-size:15px;margin-bottom:26px"><a href="/">Video sounds</a> · <strong>Game sounds</strong> · <a href="/3d-models/">3D models</a></nav>
 <h1>Game sound effects your agent can fetch</h1>
 <p class="lead">Tell your coding agent what happens in your game. It gets a matching set of real sounds, already leveled, free for commercial use.</p>
-<pre id="add"></pre>
+<pre id="add">claude mcp add --transport http game-sfx https://anvolworks.com/games/mcp</pre>
 <div id="sets"></div>
 <!-- links -->
 <h2>Download</h2>
 <p><a href="/games/sounds-list">Every sound sorted by game event, with MP3 links</a></p>
 <!-- /links -->
-<footer>606 sounds by <a href="https://kenney.nl">Kenney</a>, released as CC0. Trimmed and leveled here. Not affiliated with Kenney. <a href="/games/privacy">Privacy</a></footer>
+<footer>Made by Anvol, Inc. Updated December 22, 2026. <a href="https://github.com/ChrisWu132/game-sfx">Source on GitHub</a>. 606 sounds by <a href="https://kenney.nl">Kenney</a>, released as CC0. Trimmed and leveled here. Not affiliated with Kenney. <a href="/games/privacy">Privacy</a></footer>
 </main>
 <script>
 document.getElementById("add").textContent = `claude mcp add --transport http game-sfx ${location.origin}/games/mcp`;
