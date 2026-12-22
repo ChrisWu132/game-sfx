@@ -1,6 +1,7 @@
 // MCP server (streamable HTTP, stateless) + static files. No dependencies.
 import index from "../public/index.json";
 import { events, styles } from "../events.json";
+import { count } from "./usage.js";
 
 const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Source: Kenney (kenney.nl).";
 const ids = index.map((s) => s.id);
@@ -143,7 +144,7 @@ function place(req) {
   return { url, origin: (/^[a-z0-9.:-]+$/i.test(url.host) ? url.origin : "https://invalid.example") + (inside ? BASE : "") };
 }
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const { url, origin, move } = place(req);
     if (move) return Response.redirect(move, 301);
     if (url.pathname !== "/mcp") return env.ASSETS.fetch(new Request(url, req));
@@ -153,6 +154,7 @@ export default {
     try { msg = await req.json(); } catch { msg = null; }
     if (!msg || typeof msg !== "object" || Array.isArray(msg)) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Send one JSON-RPC message." } }, { status: 400, headers: CORS });
     const res = handle(msg, origin);
+    count(env, ctx, req, "game-sound-effects", msg, res);
     return res ? Response.json(res, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   },
 };

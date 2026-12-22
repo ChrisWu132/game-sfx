@@ -6,6 +6,7 @@ import { registerHooks } from "node:module";
 registerHooks({ resolve: (s, c, n) => n(s, s.endsWith(".json") ? { ...c, importAttributes: { type: "json" } } : c) });
 const { handle, matchEvent, getGameSounds } = await import("../src/worker.js").catch(async () => {
   const src = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8")
+    .replace('"./usage.js"', JSON.stringify(new URL("../src/usage.js", import.meta.url).href))
     .replace('import index from "../public/index.json";', `const index=${readFileSync(new URL("../public/index.json", import.meta.url), "utf8")};`)
     .replace('import { events, styles } from "../events.json";', `const {events,styles}=${readFileSync(new URL("../events.json", import.meta.url), "utf8")};`);
   return import("data:text/javascript," + encodeURIComponent(src));
