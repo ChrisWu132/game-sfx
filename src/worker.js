@@ -102,7 +102,7 @@ export function handle(msg, origin) {
   if (method === "initialize") return ok({
     protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
     capabilities: { tools: {} },
-    serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.0" },
+    serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.1" },
     instructions: "Real sound effects for games. Call get_game_sounds once with every sound the game needs and one style.",
   });
   if (method === "ping") return ok({});
@@ -137,7 +137,7 @@ export default {
     let msg;
     try { msg = await req.json(); } catch { msg = null; }
     if (!msg || typeof msg !== "object" || Array.isArray(msg)) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Send one JSON-RPC message." } }, { status: 400, headers: CORS });
-    const res = handle(msg, url.origin);
+    const res = handle(msg, /^[a-z0-9.:-]+$/i.test(url.host) ? url.origin : "https://invalid.example");
     return res ? Response.json(res, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   },
 };
