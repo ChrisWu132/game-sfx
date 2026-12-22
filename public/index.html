@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game sound effects for AI agents</title>
+<meta name="description" content="606 free CC0 game sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win and more, in four matching styles.">
+<style>
+:root{color-scheme:light;--bg:#f4f6f1;--ink:#2e3530;--soft:#67706a;--line:#d9dfd6;--key:#2f6b4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:56px 24px 80px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:16ch}
+p{margin:0;max-width:60ch}
+.lead{color:var(--soft)}
+h2{font-size:20px;margin:44px 0 4px}
+pre{margin:22px 0 0;padding:14px 16px;background:#e8ede4;border-radius:8px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin-top:14px}
+button{font:inherit;font-size:15px;text-align:left;padding:10px 12px;min-height:44px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--key)}
+button:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+button.on{background:var(--key);border-color:var(--key);color:#fff}
+footer{margin-top:56px;color:var(--soft);font-size:15px}
+a{color:var(--key)}
+</style>
+<main>
+<h1>Game sound effects your agent can fetch</h1>
+<p class="lead">Tell your coding agent what happens in your game. It gets a matching set of real sounds, already leveled, free for commercial use.</p>
+<pre id="add"></pre>
+<div id="sets"></div>
+<footer>606 sounds by <a href="https://kenney.nl">Kenney</a>, released as CC0. Trimmed and leveled here. Not affiliated with Kenney.</footer>
+</main>
+<script>
+document.getElementById("add").textContent = `claude mcp add --transport http game-sfx ${location.origin}/mcp`;
+const rpc = (method, params) => fetch("/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then((r) => r.json()).then((r) => r.result);
+const label = (s) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+const player = new Audio();
+let on;
+(async () => {
+  const p = (await rpc("tools/list")).tools[0].inputSchema.properties;
+  const events = p.events.description.match(/Known events: ([^.]+)\./)[1].split(", ");
+  const about = Object.fromEntries(p.style.description.split(/\. (?=\w+: )/).map((s) => s.split(/: (.*)/s)));
+  for (const style of p.style.enum) {
+    const { sounds } = (await rpc("tools/call", { name: "get_game_sounds", arguments: { events, style } })).structuredContent;
+    const box = document.createElement("section");
+    const h = document.createElement("h2"); h.textContent = label(style);
+    const d = document.createElement("p"); d.className = "lead"; d.textContent = about[style];
+    const set = document.createElement("div"); set.className = "set";
+    for (const s of sounds.filter((s) => !s.note)) {
+      const b = document.createElement("button"); b.textContent = label(s.event);
+      const takes = [s.url, ...(s.alternates || [])]; let n = 0;
+      b.onclick = () => { on?.classList.remove("on"); on = b; b.classList.add("on"); player.src = takes[n++ % takes.length]; player.play(); };
+      set.append(b);
+    }
+    box.append(h, d, set); document.getElementById("sets").append(box);
+  }
+})();
+player.onended = () => on?.classList.remove("on");
+</script>
+</html>

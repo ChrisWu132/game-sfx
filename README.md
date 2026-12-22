@@ -1,0 +1,46 @@
+# Game Sound Effects
+
+606 real sound effects your coding agent can fetch by itself: jump, coin, hit, hurt, game over, win, explosion, laser, footsteps, doors, cards, dice, UI clicks.
+
+Tell the agent what happens in your game and pick a style. It gets one matching set, already trimmed and leveled, with direct MP3 links and a command that downloads them all. CC0: free for commercial games, no credit required.
+
+## Connect
+
+```bash
+claude mcp add --transport http game-sfx https://YOUR-DOMAIN/mcp
+```
+
+Any client that speaks MCP over HTTP works. No account, no key.
+
+Then ask: *"Add sound effects to my game: jump, coin, hit and game over."*
+
+## Styles
+
+| Style | Good for |
+|---|---|
+| `retro` | 8-bit and arcade games |
+| `realistic` | recorded foley: punches, coins, doors, footsteps |
+| `casual` | puzzle and mobile games |
+| `scifi` | space and machines |
+
+## Tools
+
+- `get_game_sounds(events, style)`: the whole set in one call. Anything the library lacks comes back in `missing`.
+- `search_sounds(query)`: find one specific sound.
+
+The server logs which sounds were asked for and which were missing, so we know what to add.
+
+## Run it yourself
+
+```bash
+npx wrangler dev --port 8790
+npm test
+```
+
+`build.py` rebuilds the library from the original packs (needs Python with numpy, and ffmpeg).
+
+## License
+
+Sounds: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), made by [Kenney](https://kenney.nl). We trimmed the silence, evened out the loudness and saved them as mono MP3. If you like them, [support Kenney](https://kenney.nl/donate). Not affiliated with or endorsed by Kenney.
+
+Code: MIT.

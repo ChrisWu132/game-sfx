@@ -1,0 +1,143 @@
+// MCP server (streamable HTTP, stateless) + static files. No dependencies.
+import index from "../public/index.json";
+import { events, styles } from "../events.json";
+
+const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Source: Kenney (kenney.nl).";
+const ids = index.map((s) => s.id);
+const byId = new Map(index.map((s) => [s.id, s]));
+const norm = (s) => String(s).toLowerCase().replace(/[_\-]+/g, " ").trim();
+const stem = (w) => w.replace(/(ing|ed|s)$/, "");
+
+const takes = (prefix) => {
+  if (/\d$/.test(prefix)) return [prefix]; // one exact file, e.g. a jingle
+  const rest = (id) => id.slice(prefix.length);
+  return ids.filter((id) => id.startsWith(prefix) && /^[-_]?\d*$/.test(rest(id)));
+};
+
+// "enemy gets hit" -> "hit". Exact event name first, then most shared words.
+export function matchEvent(text) {
+  const t = norm(text);
+  const exact = Object.keys(events).find((e) => norm(e) === t);
+  if (exact) return exact;
+  const ws = t.split(/\s+/).map(stem);
+  let best = null, score = 0;
+  for (const [name, e] of Object.entries(events)) {
+    const own = norm(name).split(" ").map(stem);
+    const syn = norm(e.words).split(/\s+/);
+    let n = 0;
+    for (const w of ws) n += own.includes(w) ? 3 : syn.some((s) => stem(s) === w) ? 1 : 0;
+    n += syn.some((s) => /[^\x00-\x7f]/.test(s) && t.includes(s)) ? 2 : 0;
+    if (n > score) [best, score] = [name, n];
+  }
+  return best;
+}
+
+const file = (origin, id) => ({ url: `${origin}/sounds/${id}.mp3`, seconds: byId.get(id).seconds });
+
+export function getGameSounds({ events: want, style = "casual" }, origin) {
+  const sounds = [], missing = [];
+  for (const asked of want) {
+    const event = matchEvent(asked);
+    const set = event && events[event];
+    const used = set && (set[style] ? style : Object.keys(styles).find((s) => set[s]));
+    if (!used) { missing.push(asked); continue; }
+    const t = takes(set[used]);
+    sounds.push({
+      event: asked, save_as: `${event}.mp3`, ...file(origin, t[0]),
+      ...(used !== style && { note: `No ${style} version exists; this one is ${used}.` }),
+      ...(t.length > 1 && { alternates: t.slice(1, 5).map((id) => file(origin, id).url) }),
+    });
+  }
+  const uniq = [...new Map(sounds.map((s) => [s.save_as, s])).values()];
+  return {
+    style, sounds, missing, license: LICENSE,
+    ...(uniq.length && { download: `mkdir -p sounds && cd sounds && ${uniq.map((s) => `curl -fsSo ${s.save_as} ${s.url}`).join(" && ")}` }),
+    ...(missing.length && { missing_note: "Nothing in the library fits these. Try search_sounds with other words, or tell the user it is not available." }),
+  };
+}
+
+export function searchSounds({ query, limit = 10 }, origin) {
+  const ws = norm(query).split(/\s+/).map(stem).filter((w) => w.length > 1);
+  const hits = index.map((s) => {
+    const own = `${s.words} ${s.id.split("/")[0].replace(/-/g, " ")}`.split(" ").map(stem);
+    return [ws.reduce((n, w) => n + (own.includes(w) ? 2 : own.some((o) => o.includes(w)) ? 1 : 0), 0), s];
+  }).filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, Math.min(limit, 30));
+  return { results: hits.map(([, s]) => ({ name: s.id, ...file(origin, s.id) })), license: LICENSE };
+}
+
+const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+export const TOOLS = [
+  {
+    name: "get_game_sounds", title: "Get game sound effects",
+    description: "Get real, ready-to-use sound effects for a game: jump, coin, hit, hurt, game over, win, explosion, laser, footsteps, doors, UI clicks and more. Pass every sound the game needs in one call and pick one style, so the whole set matches. Returns direct MP3 links, one shell command that downloads them all, and the license (CC0, free for commercial use, no credit). Use it when a game needs sound effects, or when synthesized beeps sound cheap.",
+    inputSchema: {
+      type: "object", required: ["events"], additionalProperties: false,
+      properties: {
+        events: { type: "array", minItems: 1, maxItems: 40, items: { type: "string", maxLength: 80 }, description: `What happens in the game, e.g. ["jump","coin","hit","game over"]. Known events: ${Object.keys(events).join(", ")}. Plain words work too.` },
+        style: { type: "string", enum: Object.keys(styles), default: "casual", description: Object.entries(styles).map(([k, v]) => `${k}: ${v}`).join(". ") },
+      },
+    },
+    annotations: { title: "Get game sound effects", ...RO },
+  },
+  {
+    name: "search_sounds", title: "Search sound effects",
+    description: `Search ${index.length} CC0 sound effects by keyword, e.g. "footstep snow", "glass", "laser", "card shuffle". Use it to find one specific sound or an alternative take. Returns direct MP3 links.`,
+    inputSchema: {
+      type: "object", required: ["query"], additionalProperties: false,
+      properties: {
+        query: { type: "string", maxLength: 100, description: "One to three English keywords describing the sound." },
+        limit: { type: "integer", minimum: 1, maximum: 30, default: 10, description: "How many results to return." },
+      },
+    },
+    annotations: { title: "Search sound effects", ...RO },
+  },
+];
+
+const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+export function handle(msg, origin) {
+  const { id, method, params = {} } = msg;
+  if (id === undefined) return null;
+  const ok = (result) => ({ jsonrpc: "2.0", id, result });
+  const err = (code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
+  if (method === "initialize") return ok({
+    protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
+    capabilities: { tools: {} },
+    serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.0" },
+    instructions: "Real sound effects for games. Call get_game_sounds once with every sound the game needs and one style.",
+  });
+  if (method === "ping") return ok({});
+  if (method === "tools/list") return ok({ tools: TOOLS });
+  if (method === "tools/call") {
+    const a = params.arguments || {};
+    const bad = (text) => ok({ isError: true, content: [{ type: "text", text }] });
+    let out;
+    if (params.name === "get_game_sounds") {
+      if (!Array.isArray(a.events) || !a.events.length || a.events.length > 40 || a.events.some((e) => typeof e !== "string" || e.length > 80)) return bad('events must be a list of 1 to 40 short strings, e.g. ["jump","coin"].');
+      if (a.style !== undefined && !styles[a.style]) return bad(`style must be one of: ${Object.keys(styles).join(", ")}.`);
+      out = getGameSounds(a, origin);
+      // The only thing logged: which events people ask for and what we lack.
+      console.log(JSON.stringify({ tool: "get_game_sounds", style: out.style, events: a.events, missing: out.missing }));
+    } else if (params.name === "search_sounds") {
+      if (typeof a.query !== "string" || !a.query.trim() || a.query.length > 100) return bad("query must be one to three keywords.");
+      out = searchSounds({ query: a.query, limit: Number.isInteger(a.limit) && a.limit > 0 ? a.limit : 10 }, origin);
+      console.log(JSON.stringify({ tool: "search_sounds", query: a.query, found: out.results.length }));
+    } else return err(-32602, `Unknown tool: ${params.name}`);
+    return ok({ content: [{ type: "text", text: JSON.stringify(out) }], structuredContent: out });
+  }
+  return err(-32601, `Method not found: ${method}`);
+}
+
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    if (req.method !== "POST") return new Response("Use POST (MCP streamable HTTP).", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });
+    let msg;
+    try { msg = await req.json(); } catch { msg = null; }
+    if (!msg || typeof msg !== "object" || Array.isArray(msg)) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Send one JSON-RPC message." } }, { status: 400, headers: CORS });
+    const res = handle(msg, url.origin);
+    return res ? Response.json(res, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
+  },
+};

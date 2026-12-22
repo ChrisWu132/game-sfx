@@ -1,0 +1,35 @@
+{
+  "styles": {
+    "retro": "8-bit and arcade: chiptune blips, lasers, NES-style jingles",
+    "realistic": "recorded foley: punches, coins, doors, footsteps, metal and wood",
+    "casual": "soft and friendly: light taps, chips, pizzicato strings. Good for puzzle and mobile games",
+    "scifi": "space and machines: force fields, thrusters, sliding doors, energy weapons"
+  },
+  "events": {
+    "jump":           {"words": "jump hop leap bounce 跳 跳跃", "retro": "digital-audio/phaseJump", "realistic": "rpg-audio/cloth", "casual": "interface-sounds/pluck", "scifi": "digital-audio/phaserUp"},
+    "land":           {"words": "land landing thud fall 落地", "retro": "impact-sounds/impactGeneric_light", "realistic": "impact-sounds/impactSoft_heavy", "casual": "impact-sounds/impactSoft_medium", "scifi": "impact-sounds/impactPlate_light"},
+    "coin":           {"words": "coin collect money pickup gem score point reward 金币 得分 收集", "retro": "digital-audio/twoTone", "realistic": "rpg-audio/handleCoins", "casual": "casino-audio/chips-collide", "scifi": "digital-audio/pepSound"},
+    "powerup":        {"words": "powerup power-up upgrade boost level up buff heal 升级 强化", "retro": "digital-audio/powerUp", "realistic": "music-jingles/jingles_STEEL10", "casual": "music-jingles/jingles_PIZZI10", "scifi": "digital-audio/highUp"},
+    "hit":            {"words": "hit punch attack strike 打击 攻击 命中", "retro": "digital-audio/zap", "realistic": "impact-sounds/impactPunch_medium", "casual": "impact-sounds/impactWood_light", "scifi": "sci-fi-sounds/impactMetal"},
+    "hurt":           {"words": "hurt ouch lose life 受伤 掉血", "retro": "digital-audio/phaserDown", "realistic": "impact-sounds/impactPunch_heavy", "casual": "interface-sounds/error", "scifi": "digital-audio/zapThreeToneDown"},
+    "game_over":      {"words": "game over lose fail defeat death die dead 失败 死亡 游戏结束 结束", "retro": "music-jingles/jingles_NES11", "realistic": "music-jingles/jingles_STEEL01", "casual": "music-jingles/jingles_PIZZI01", "scifi": "digital-audio/lowDown"},
+    "win":            {"words": "win victory success complete level clear finish 胜利 过关 通关 成功", "retro": "music-jingles/jingles_NES12", "realistic": "music-jingles/jingles_STEEL02", "casual": "music-jingles/jingles_PIZZI02", "scifi": "digital-audio/zapThreeToneUp"},
+    "shoot":          {"words": "shoot laser gun fire bullet blaster 射击 开枪 激光", "retro": "digital-audio/laser", "realistic": null, "casual": null, "scifi": "sci-fi-sounds/laserSmall"},
+    "explosion":      {"words": "explosion explode bomb blast boom 爆炸", "retro": "digital-audio/spaceTrash", "realistic": "sci-fi-sounds/lowFrequency_explosion", "casual": null, "scifi": "sci-fi-sounds/explosionCrunch"},
+    "footstep":       {"words": "footstep step walk run walking 脚步 走路", "retro": null, "realistic": "impact-sounds/footstep_concrete", "casual": "impact-sounds/footstep_carpet", "scifi": "impact-sounds/impactTin_medium"},
+    "door_open":      {"words": "door open 开门", "retro": null, "realistic": "rpg-audio/doorOpen", "casual": "interface-sounds/open", "scifi": "sci-fi-sounds/doorOpen"},
+    "door_close":     {"words": "door close shut 关门", "retro": null, "realistic": "rpg-audio/doorClose", "casual": "interface-sounds/close", "scifi": "sci-fi-sounds/doorClose"},
+    "sword":          {"words": "sword knife blade slash slice weapon melee 剑 刀", "retro": null, "realistic": "rpg-audio/knifeSlice", "casual": null, "scifi": null},
+    "item_pickup":    {"words": "item pick up equip inventory loot bag 拾取 道具", "retro": "digital-audio/pepSound", "realistic": "rpg-audio/handleSmallLeather", "casual": "interface-sounds/drop", "scifi": "interface-sounds/confirmation"},
+    "break":          {"words": "break glass shatter smash crack 打碎 玻璃", "retro": null, "realistic": "impact-sounds/impactGlass_heavy", "casual": "impact-sounds/impactGlass_light", "scifi": "impact-sounds/impactGlass_medium"},
+    "mine":           {"words": "mine mining dig pickaxe rock stone build 挖矿", "retro": null, "realistic": "impact-sounds/impactMining", "casual": "impact-sounds/impactWood_medium", "scifi": null},
+    "click":          {"words": "click tap button press ui menu 点击 按钮", "retro": "digital-audio/tone", "realistic": "ui-audio/switch", "casual": "interface-sounds/click", "scifi": "interface-sounds/select"},
+    "hover":          {"words": "hover rollover focus 悬停", "retro": null, "realistic": "ui-audio/rollover", "casual": "interface-sounds/tick", "scifi": "interface-sounds/scroll"},
+    "confirm":        {"words": "confirm ok accept notification alert 确认 提示", "retro": "digital-audio/threeTone", "realistic": "rpg-audio/metalLatch", "casual": "interface-sounds/confirmation", "scifi": "interface-sounds/confirmation"},
+    "error":          {"words": "error denied wrong invalid 错误", "retro": "digital-audio/lowThreeTone", "realistic": "rpg-audio/metalClick", "casual": "interface-sounds/error", "scifi": "interface-sounds/glitch"},
+    "card":           {"words": "card deal play place shuffle solitaire poker 发牌 卡牌", "retro": null, "realistic": "casino-audio/card-place", "casual": "casino-audio/card-slide", "scifi": null},
+    "dice":           {"words": "dice die roll throw board game 骰子", "retro": null, "realistic": "casino-audio/dice-throw", "casual": "casino-audio/die-throw", "scifi": null},
+    "engine":         {"words": "engine motor spaceship thruster vehicle drive 引擎", "retro": null, "realistic": null, "casual": null, "scifi": "sci-fi-sounds/spaceEngineSmall"},
+    "shield":         {"words": "shield force field magic barrier 护盾", "retro": "digital-audio/phaserUp", "realistic": null, "casual": null, "scifi": "sci-fi-sounds/forceField"}
+  }
+}

@@ -1,0 +1,42 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
+// Workers import JSON without attributes; Node needs them.
+registerHooks({ resolve: (s, c, n) => n(s, s.endsWith(".json") ? { ...c, importAttributes: { type: "json" } } : c) });
+const { handle, matchEvent, getGameSounds } = await import("../src/worker.js").catch(async () => {
+  const src = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8")
+    .replace('import index from "../public/index.json";', `const index=${readFileSync(new URL("../public/index.json", import.meta.url), "utf8")};`)
+    .replace('import { events, styles } from "../events.json";', `const {events,styles}=${readFileSync(new URL("../events.json", import.meta.url), "utf8")};`);
+  return import("data:text/javascript," + encodeURIComponent(src));
+});
+const { events, styles } = JSON.parse(readFileSync(new URL("../events.json", import.meta.url), "utf8"));
+const O = "https://x.test";
+
+test("plain words land on the right event", () => {
+  for (const [q, e] of [["game over", "game_over"], ["player jumps", "jump"], ["collect a coin", "coin"], ["level complete", "win"], ["enemy hit", "hit"], ["button click", "click"], ["金币", "coin"], ["跳跃", "jump"], ["通关", "win"], ["footsteps", "footstep"], ["glass breaking", "break"], ["laser gun", "shoot"], ["player dies", "game_over"], ["level up", "powerup"]])
+    assert.equal(matchEvent(q), e, q);
+  assert.equal(matchEvent("dragon roar"), null);
+});
+test("every event in every style returns files that exist", () => {
+  for (const style of Object.keys(styles)) {
+    const r = getGameSounds({ events: Object.keys(events), style }, O);
+    assert.equal(r.missing.length, 0);
+    for (const s of r.sounds) for (const u of [s.url, ...(s.alternates || [])]) assert.ok(existsSync(new URL("../public" + u.slice(O.length), import.meta.url)), u);
+  }
+});
+test("missing sounds are reported, not faked", () => {
+  const r = getGameSounds({ events: ["jump", "dragon roar"], style: "retro" }, O);
+  assert.deepEqual(r.missing, ["dragon roar"]);
+  assert.equal(r.sounds.length, 1);
+});
+test("protocol", () => {
+  const call = (name, args) => handle({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }, O);
+  assert.equal(handle({ jsonrpc: "2.0", method: "notifications/initialized" }, O), null);
+  assert.equal(handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }, O).result.protocolVersion, "2025-06-18");
+  assert.equal(handle({ jsonrpc: "2.0", id: 1, method: "tools/list" }, O).result.tools.length, 2);
+  assert.ok(call("get_game_sounds", { events: "jump" }).result.isError);
+  assert.ok(call("get_game_sounds", { events: ["jump"], style: "x" }).result.isError);
+  assert.ok(call("nope", {}).error);
+  assert.ok(call("search_sounds", { query: "footstep snow" }).result.structuredContent.results[0].name.includes("footstep_snow"));
+});
