@@ -1,1 +1,13 @@
-{ "name": "game-sfx", "version": "0.1.0", "private": true, "type": "module", "license": "MIT", "scripts": { "test": "node --test", "page": "node build-pages.mjs", "dev": "wrangler dev --port 8790" } }
+{
+  "name": "game-sound-effects",
+  "version": "0.2.0",
+  "description": "842 CC0 sound effects for games: jump, coin, hit, explosion, footsteps, weather, UI clicks. One script tag, works in Claude artifacts. MP3 files included.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Anvol, Inc.",
+  "homepage": "https://anvolworks.com/games/",
+  "repository": { "type": "git", "url": "git+https://github.com/ChrisWu132/game-sfx.git" },
+  "keywords": ["game sound effects", "game sounds", "sfx", "sound effects", "audio", "8-bit", "retro", "cc0", "mp3", "html5 game", "phaser", "claude artifacts", "mcp"],
+  "files": ["sfx.js", "js", "public/sounds"],
+  "scripts": { "test": "node --test", "page": "node build-pages.mjs", "dev": "wrangler dev --port 8790", "prepack": "node build-npm.mjs" }
+}
