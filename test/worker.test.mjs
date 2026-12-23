@@ -58,3 +58,10 @@ test("the command for Claude chats makes a page that carries its own sounds", as
   for (const n of ["jump", "splash", "rain"]) assert.match(html, new RegExp(`"${n}":\\["[A-Za-z0-9+/=]{1000,}`));
   assert.ok(!html.includes("https://"));
 });
+
+test("the listen page gets the same request, commas and all", () => {
+  const u = new URL(getGameSounds({ events: ["jump", "coin, gold", "a&b hit"], style: "retro" }, O).listen.url);
+  assert.equal(u.pathname, "/games/set"); assert.equal(u.searchParams.get("style"), "retro");
+  assert.deepEqual(u.searchParams.get("want").split(","), ["jump", "coin  gold", "a&b hit"]);
+  assert.equal(getGameSounds({ events: ["xqzv"] }, O).listen, undefined);
+});

@@ -1,7 +1,7 @@
 // MCP server (streamable HTTP, stateless) + static files. No dependencies.
 import index from "../public/index.json";
 import { events, styles } from "../events.json";
-import { count, fetched } from "./usage.js";
+import { count, fetched, opened } from "./usage.js";
 
 const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Sources: Kenney (kenney.nl) and OpenGameArt authors.";
 const ids = index.map((s) => s.id);
@@ -58,6 +58,7 @@ export function getGameSounds({ events: want, style = "casual" }, origin) {
       step_2: `git clone -q --depth 1 https://github.com/ChrisWu132/game-sfx && node game-sfx/embed.mjs game.html ${uniq.map((s) => `${s.save_as.replace(".mp3", "")}=${[s.url, ...(s.seconds <= 2 ? s.alternates || [] : [])].slice(0, 3).map((u) => u.split("/sounds/")[1].replace(".mp3", "")).join(",")}`).join(" ")}`,
       step_3: "Show game.html as the artifact. It works offline.",
     }, download: `mkdir -p sounds && cd sounds && ${uniq.map((s) => `curl -fsSo ${s.save_as} ${s.url}`).join(" && ")}` }),
+    ...(sounds.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}`, what: "A page for the user: hear every sound in this set, try other takes, download it as one zip." } }),
     ...(missing.length && { missing_note: "Nothing in the library fits these. Try search_sounds with other words, or tell the user it is not available." }),
   };
 }
@@ -139,7 +140,7 @@ export function handle(msg, origin) {
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const BASE = "/games";
 const HOME = "https://anvolworks.com";
-const PAGES = /^\/(sounds-list|privacy|guides\/[\w-]+)?(\.html)?$/;
+const PAGES = /^\/(sounds-list|set|privacy|guides\/[\w-]+)?(\.html)?$/;
 // The site lives at anvolworks.com/games. Pages on the old workers.dev address move there; everything programs use
 // (/mcp, sounds, JSON) keeps answering on all. games.anvolworks.com exists because the ChatGPT directory checks one token per host.
 function place(req) {
@@ -157,6 +158,7 @@ export default {
     if (move) return Response.redirect(move, 301);
     if (url.pathname !== "/mcp") {
       const page = await env.ASSETS.fetch(new Request(url, req));
+      if (/^\/set(\.html)?$/.test(url.pathname) || url.search === "?zip") opened(env, ctx, req, "game-sound-effects", url.search === "?zip" ? "page:zip" : "page:set");
       if (url.pathname.endsWith(".mp3")) fetched(env, ctx, req, "game-sound-effects", page);
       return page;
     }
