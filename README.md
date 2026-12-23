@@ -22,16 +22,24 @@ Any client that speaks MCP over HTTP works. No account, no key.
 
 Then ask: *"Add sound effects to my game: jump, coin, hit and game over."*
 
-## In Claude chats and artifacts
+## One line, no download
 
-Links to other sites are blocked there. The tool also returns a command that puts the sounds inside your HTML file, so the game plays them anywhere, even offline:
+Also works in Claude chats and artifacts, which block sounds from other sites but allow npm files. Put this before your game script:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/game-sound-effects@0.2/sfx.js" data-sounds="jump=digital-audio/phaseJump1 coin=rpg-audio/handleCoins,rpg-audio/handleCoins2"></script>
+```
+
+Then call `sfx("jump")` or `sfx("coin", 0.5)`. Several sounds for one name take turns. Find names on the [sound list](https://anvolworks.com/games/sounds-list).
+
+To work offline, put the sounds inside the file instead:
 
 ```bash
 git clone -q --depth 1 https://github.com/ChrisWu132/game-sfx
 node game-sfx/embed.mjs game.html jump=digital-audio/phaseJump1 coin=rpg-audio/handleCoins
 ```
 
-Then play one with `sfx("jump")`.
+The MP3 files are also in the package: `npm i game-sound-effects`, then `node_modules/game-sound-effects/public/sounds/`.
 
 ## Styles
 

@@ -50,7 +50,7 @@ test("sounds people asked for and did not get", () => {
 test("the command for Claude chats makes a page that carries its own sounds", async () => {
   const { execFileSync } = await import("node:child_process"), { mkdtempSync, writeFileSync } = await import("node:fs"), { tmpdir } = await import("node:os");
   const page = mkdtempSync(tmpdir() + "/sfx-") + "/game.html"; writeFileSync(page, "<body><script>go()</script></body>");
-  const cmd = getGameSounds({ events: ["jump", "water splash", "rain"], style: "realistic" }, O).in_claude_or_one_file.step_2.split("game.html ")[1].split(" ");
+  const cmd = getGameSounds({ events: ["jump", "water splash", "rain"], style: "realistic" }, O).in_claude_or_one_file.step_1.match(/data-sounds="([^"]+)"/)[1].split(" ");
   for (let i = 0; i < 2; i++) execFileSync(process.execPath, [new URL("../embed.mjs", import.meta.url).pathname, page, ...cmd]);
   const html = readFileSync(page, "utf8");
   assert.equal(html.match(/<script id="sfx">/g).length, 1);
