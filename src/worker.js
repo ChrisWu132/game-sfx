@@ -70,7 +70,7 @@ const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, o
 export const TOOLS = [
   {
     name: "get_game_sounds", title: "Get game sound effects",
-    description: "Get real, ready-to-use sound effects for a game: jump, coin, hit, hurt, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, vehicles, UI clicks and more. Pass every sound the game needs in one call and pick one style, so the whole set matches. Returns direct MP3 links, one shell command that downloads them all, and the license (CC0, free for commercial use, no credit). Use it when a game needs sound effects, or when synthesized beeps sound cheap.",
+    description: "Get real, ready-to-use sound effects for a game: jump, coin, hit, hurt, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, vehicles, UI clicks and more. Pass every sound the game needs in one call and pick one style, so the whole set matches. Returns direct MP3 links, one shell command that downloads them all, and the license (CC0, free for commercial use, no credit). Use it when a game needs sound effects, or has placeholder beeps to replace.",
     inputSchema: {
       type: "object", required: ["events"], additionalProperties: false,
       properties: {
@@ -133,10 +133,10 @@ const BASE = "/games";
 const HOME = "https://anvolworks.com";
 const PAGES = /^\/(sounds-list|privacy|guides\/[\w-]+)?(\.html)?$/;
 // The site lives at anvolworks.com/games. Pages on the old workers.dev address move there; everything programs use
-// (/mcp, sounds, JSON) keeps answering on both.
+// (/mcp, sounds, JSON) keeps answering on all. games.anvolworks.com exists because the ChatGPT directory checks one token per host.
 function place(req) {
   const url = new URL(req.url);
-  if (url.hostname === "www.anvolworks.com" || (url.hostname.endsWith(".workers.dev") && PAGES.test(url.pathname)))
+  if (url.hostname === "www.anvolworks.com" || ((url.hostname.endsWith(".workers.dev") || url.hostname === "games.anvolworks.com") && PAGES.test(url.pathname)))
     return { move: HOME + (url.pathname.startsWith(BASE) ? "" : BASE) + url.pathname.replace(/\.html$/, "") + url.search };
   if (BASE && url.pathname === BASE) return { move: `${url.origin}${BASE}/` };
   const inside = BASE && url.pathname.startsWith(BASE + "/");

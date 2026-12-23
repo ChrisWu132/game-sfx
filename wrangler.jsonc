@@ -4,7 +4,8 @@
   "workers_dev": true,
   "routes": [
     { "pattern": "anvolworks.com/games", "zone_name": "anvolworks.com" },
-    { "pattern": "anvolworks.com/games/*", "zone_name": "anvolworks.com" }
+    { "pattern": "anvolworks.com/games/*", "zone_name": "anvolworks.com" },
+    { "pattern": "games.anvolworks.com", "custom_domain": true }
   ],
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
