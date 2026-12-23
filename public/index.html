@@ -5,7 +5,7 @@
 <link rel="icon" href="/games/icon.png">
 <title>Free game sound effects for AI agents: jump, coin, hit, game over</title>
 <link rel="canonical" href="https://anvolworks.com/games/">
-<meta name="description" content="606 free CC0 game sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win and more, in four matching styles.">
+<meta name="description" content="842 free CC0 game sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win and more, in four matching styles.">
 <link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <style>.hero{padding:40px 0 0}.pitch{display:grid;grid-template-columns:1.15fr .85fr;gap:32px 64px;align-items:end;margin-bottom:40px}.stack>*+*{margin-top:12px}
@@ -35,7 +35,7 @@
 <!-- /links -->
 </div></section>
 </main>
-<footer class="wrap"><div class="foot"><nav aria-label="More"><a href="/agent-check">Agent check</a><a href="/games/sounds-list">All game sounds</a><a href="https://github.com/ChrisWu132/game-sfx">GitHub</a><a href="/games/privacy">Privacy</a><a href="mailto:chris@anvol.dev">chris@anvol.dev</a></nav><p>Made by Anvol, Inc. Updated December 22, 2026. 606 sounds by <a href="https://kenney.nl">Kenney</a>, released as CC0. Trimmed and leveled here. Not affiliated with Kenney.</p></div></footer>
+<footer class="wrap"><div class="foot"><nav aria-label="More"><a href="/agent-check">Agent check</a><a href="/games/sounds-list">All game sounds</a><a href="https://github.com/ChrisWu132/game-sfx">GitHub</a><a href="/games/privacy">Privacy</a><a href="mailto:chris@anvol.dev">chris@anvol.dev</a></nav><p>Made by Anvol, Inc. Updated December 22, 2026. 842 sounds by <a href="https://kenney.nl">Kenney</a> and <a href="https://opengameart.org">OpenGameArt</a> authors, released as CC0. Trimmed and leveled here. Not affiliated with Kenney.</p></div></footer>
 <script>
 const $ = (s) => document.querySelector(s), label = (s) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 $("#add").textContent = `claude mcp add --transport http game-sfx ${location.origin}/games/mcp`;
@@ -94,7 +94,8 @@ addEventListener("keydown", (e) => { if (e.code === "Space" && $("#play").hidden
 
 let on; const one = new Audio(); one.onended = () => on?.classList.remove("on");
 async function show() {
-  kits[style] ||= (await rpc("tools/call", { name: "get_game_sounds", arguments: { events, style } })).structuredContent.sounds.filter((s) => !s.note);
+  // one call takes 40 events at most
+  kits[style] ||= (await Promise.all(Array.from({ length: Math.ceil(events.length / 40) }, (_, i) => rpc("tools/call", { name: "get_game_sounds", arguments: { events: events.slice(i * 40, i * 40 + 40), style } })))).flatMap((r) => r.structuredContent.sounds).filter((s) => !s.note);
   document.querySelectorAll("#styles button").forEach((b) => b.setAttribute("aria-pressed", b.value === style)); $("#about").textContent = label(about[style]);
   $("#set").replaceChildren(...kits[style].map((s) => { const b = document.createElement("button"), a = waves[path(s.url).replace("/games/sounds/", "").replace(".mp3", "")] || [], all = takes(s); let n = 0;
     b.innerHTML = `<svg viewBox="0 0 110 28" preserveAspectRatio="none" aria-hidden="true">${a.map((v, i) => `<rect x="${i * 5}" y="${28 - Math.max(1, v / 99 * 28)}" width="3.6" height="${Math.max(1, v / 99 * 28)}"/>`).join("")}</svg>`; b.prepend(label(s.event));

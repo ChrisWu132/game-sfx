@@ -17,7 +17,7 @@ const O = "https://x.test";
 test("plain words land on the right event", () => {
   for (const [q, e] of [["game over", "game_over"], ["player jumps", "jump"], ["collect a coin", "coin"], ["level complete", "win"], ["enemy hit", "hit"], ["button click", "click"], ["金币", "coin"], ["跳跃", "jump"], ["通关", "win"], ["footsteps", "footstep"], ["glass breaking", "break"], ["laser gun", "shoot"], ["player dies", "game_over"], ["level up", "powerup"]])
     assert.equal(matchEvent(q), e, q);
-  assert.equal(matchEvent("dragon roar"), null);
+  assert.equal(matchEvent("duck quack"), null);
 });
 test("every event in every style returns files that exist", () => {
   for (const style of Object.keys(styles)) {
@@ -27,8 +27,8 @@ test("every event in every style returns files that exist", () => {
   }
 });
 test("missing sounds are reported, not faked", () => {
-  const r = getGameSounds({ events: ["jump", "dragon roar"], style: "retro" }, O);
-  assert.deepEqual(r.missing, ["dragon roar"]);
+  const r = getGameSounds({ events: ["jump", "duck quack"], style: "retro" }, O);
+  assert.deepEqual(r.missing, ["duck quack"]);
   assert.equal(r.sounds.length, 1);
 });
 test("protocol", () => {
@@ -40,4 +40,9 @@ test("protocol", () => {
   assert.ok(call("get_game_sounds", { events: ["jump"], style: "x" }).result.isError);
   assert.ok(call("nope", {}).error);
   assert.ok(call("search_sounds", { query: "footstep snow" }).result.structuredContent.results[0].name.includes("footstep_snow"));
+});
+
+test("sounds people asked for and did not get", () => {
+  for (const [q, e] of [["water splash", "splash"], ["chop vegetables", "chop_food"], ["wood chopping: axe on wood", "wood_chop"], ["cash register", "cash"], ["bus horn", "car_horn"], ["car crash", "car_crash"], ["metal latch", "unlock"], ["town hall tap: grand bell", "bell"], ["dragon roar", "roar"], ["bolt action rifle", "gunshot"], ["laser gun", "shoot"], ["perfect chime", "chime"]])
+    assert.equal(matchEvent(q), e, q);
 });

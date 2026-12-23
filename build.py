@@ -24,5 +24,5 @@ if __name__=="__main__":
     assert len(ids)==len(F),"duplicate names"
     for ev,m in EV.items():
         for st,p in m.items():
-            if st!="words" and p: assert any(i==p or re.fullmatch(re.escape(p)+r"[-_]?\d*",i) for i in ids),(ev,st,p)
-    json.dump(R,open(ROOT+"/public/index.json","w"),separators=(",",":")); print(len(R),"sounds")
+            if st!="words" and p and not p.startswith("opengameart/"): assert any(i==p or re.fullmatch(re.escape(p)+r"[-_]?\d*",i) for i in ids),(ev,st,p)
+    json.dump(R,open(ROOT+"/public/index.json","w"),separators=(",",":")); print(len(R),"sounds. Now run build-more.py")

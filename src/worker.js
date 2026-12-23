@@ -3,7 +3,7 @@ import index from "../public/index.json";
 import { events, styles } from "../events.json";
 import { count } from "./usage.js";
 
-const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Source: Kenney (kenney.nl).";
+const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Sources: Kenney (kenney.nl) and OpenGameArt authors.";
 const ids = index.map((s) => s.id);
 const byId = new Map(index.map((s) => [s.id, s]));
 const norm = (s) => String(s).toLowerCase().replace(/[_\-]+/g, " ").trim();
@@ -70,7 +70,7 @@ const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, o
 export const TOOLS = [
   {
     name: "get_game_sounds", title: "Get game sound effects",
-    description: "Get real, ready-to-use sound effects for a game: jump, coin, hit, hurt, game over, win, explosion, laser, footsteps, doors, UI clicks and more. Pass every sound the game needs in one call and pick one style, so the whole set matches. Returns direct MP3 links, one shell command that downloads them all, and the license (CC0, free for commercial use, no credit). Use it when a game needs sound effects, or when synthesized beeps sound cheap.",
+    description: "Get real, ready-to-use sound effects for a game: jump, coin, hit, hurt, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, vehicles, UI clicks and more. Pass every sound the game needs in one call and pick one style, so the whole set matches. Returns direct MP3 links, one shell command that downloads them all, and the license (CC0, free for commercial use, no credit). Use it when a game needs sound effects, or when synthesized beeps sound cheap.",
     inputSchema: {
       type: "object", required: ["events"], additionalProperties: false,
       properties: {
@@ -103,7 +103,7 @@ export function handle(msg, origin) {
   if (method === "initialize") return ok({
     protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
     capabilities: { tools: {} },
-    serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.1" },
+    serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.3" },
     instructions: "Real sound effects for games. Call get_game_sounds once with every sound the game needs and one style.",
   });
   if (method === "ping") return ok({});

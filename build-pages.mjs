@@ -32,6 +32,83 @@ const ABOUT = {
   dice: ["Dice", "Start it with the throw and stop the animation when the sound ends."],
   engine: ["Engine", "Loop it, and raise the pitch with speed. Fade in and out over a tenth of a second to avoid clicks."],
   shield: ["Shield", "One sound when it goes up, another when it takes a hit."],
+  car_horn: ["Car horn", "One honk per near miss. A horn on every passing car gets old within a minute."],
+  unlock: ["Unlock and keys", "Play it before the door opens, so the player hears why it opened."],
+  thunder: ["Thunder", "Flash first, then wait half a second or more. The longer the gap, the farther away the storm feels."],
+  rain: ["Rain", "Crossfade the end into the start to loop it. Lower it when the player goes indoors."],
+  wind: ["Wind", "Keep it low under everything else and let the volume drift, or it reads as noise."],
+  water_flow: ["River and running water", "Attach it to the water and fade by distance, so the player can find the river by ear."],
+  ocean_wave: ["Ocean waves", "Trigger single waves at uneven gaps instead of looping one."],
+  splash: ["Splash", "Match the size: quiet for a pebble, full volume for a dive."],
+  pour: ["Pouring", "Stop it when the glass is full, not when the file ends."],
+  bubbles: ["Bubbles", "Good for potions, swamps and air meters. Vary the pitch on each bubble."],
+  swim: ["Swimming", "One stroke per animation cycle. Muffle the rest of the mix while the head is under water."],
+  campfire: ["Campfire", "Loop it with a crossfade and let it get louder as the player walks closer."],
+  bell: ["Bell", "Let it ring out. Cutting the tail makes it sound like a pan."],
+  bicycle_bell: ["Bicycle bell", "Short and friendly. Works for deliveries and shop doors too."],
+  bicycle_horn: ["Rubber horn", "A joke sound. It stops being funny after the third time, so use it rarely."],
+  doorbell: ["Doorbell", "Give the player a second to react before anyone appears."],
+  chime: ["Chime", "For a perfect hit, a bonus or an order that is ready. Raise the pitch as the streak grows."],
+  phone_ring: ["Phone", "Repeat it with a gap of about two seconds, and stop it the moment the call is answered."],
+  chain: ["Chains", "Fits gates, prisoners and hooks. Tie it to movement, not to a loop."],
+  clang: ["Metal clang", "For dropped metal, grates and blocked swings. Keep it rare, since it cuts through everything."],
+  hammer: ["Hammer", "Play it when the hammer lands, and rotate the takes. Building games repeat this for hours."],
+  wood_chop: ["Chopping wood", "Rotate the takes for each blow, and save a bigger sound for the tree coming down."],
+  twig_snap: ["Twig snap", "A quiet warning in stealth games. It tells the player they were heard."],
+  sawing: ["Sawing", "Match the stroke of the animation and stop on the stroke, not in the middle."],
+  chop_food: ["Chopping food", "Fast repeats need small pitch changes, or it sounds like a sewing machine."],
+  cooking: ["Cooking", "Loop it while the pot is on. Raise the volume as the food gets close to burning."],
+  dishes: ["Dishes and cutlery", "A few random clinks make a restaurant feel busy."],
+  eat: ["Eating", "One crunch per bite. Three bites are enough for a whole apple."],
+  drink: ["Drinking", "Use it for potions, just before the healing sound."],
+  paper: ["Paper", "For notes, maps and quests. Keep it soft, because it plays while people read."],
+  page_turn: ["Page turn", "For books, menus and mail. Play it with the first frame of the turn."],
+  leaves: ["Leaves", "For bushes and crops the player walks through. Skip it when nothing moves."],
+  plastic: ["Plastic", "For bags, bottles and packaging. Light and dry, so it fits small pickups."],
+  zipper: ["Zipper", "For opening a backpack. It is long, so cut it short if the bag opens fast."],
+  reload: ["Reload", "Line the last click up with the moment the player can shoot again."],
+  gunshot: ["Gunshot", "Lower everything else for a tenth of a second and each shot feels stronger."],
+  turret: ["Machine gun and turret", "Loop while the trigger is held, then let the last shot ring out."],
+  arrow: ["Arrow", "The pass-by belongs to a near miss. Use another sound for the hit."],
+  whoosh: ["Whoosh", "For swings, dashes and throws. Start it a little before the movement is at full speed."],
+  ground_slam: ["Ground slam", "Pair it with a short camera shake. Without the shake it sounds like a door."],
+  car_start: ["Car starting", "Fade into the engine loop before this one ends."],
+  car_crash: ["Car crash", "We layered metal and glass recordings for this one. Cut the engine at the same moment."],
+  siren: ["Siren", "Fade it in from far away and pan it as it passes."],
+  alarm: ["Alarm", "Two or three rounds, then drop the volume. Nobody can think through a full-volume alarm."],
+  helicopter: ["Helicopter", "Loop it with a crossfade and fade by distance."],
+  steam_whistle: ["Train whistle", "Once on arrival and once on departure is plenty."],
+  toilet_flush: ["Toilet flush", "Players will press this button on purpose. Do not let it stack."],
+  heartbeat: ["Heartbeat", "For low health. Speed it up as health drops, and stop it right after healing."],
+  clock_tick: ["Clock ticking", "For the last ten seconds of a timer. Starting earlier only makes people tense."],
+  bird: ["Birds", "Play single calls at random gaps from different sides."],
+  seagull: ["Seagulls", "Two or three calls are enough to say harbor."],
+  crickets: ["Crickets", "Says night faster than any lighting. Fade it out when someone walks close."],
+  forest: ["Forest", "A bed to put under single bird calls. Crossfade it to loop."],
+  frog: ["Frogs", "Alternate two takes from two sides and you have a pond."],
+  dog: ["Dog", "Bark twice, then pause. Real dogs do not bark on a beat."],
+  cat: ["Cat", "One meow when the player interacts with it. Leave it alone otherwise."],
+  sheep: ["Sheep", "Change the pitch a little for each animal and a flock sounds real."],
+  cow: ["Cow", "Low and slow. Give each cow a long random wait."],
+  horse: ["Horse", "A whinny for mounting up or getting scared."],
+  roar: ["Roar", "Play it before the monster attacks, so the player gets a fair warning."],
+  zombie: ["Zombie", "Use quiet groans for wandering ones and keep the loud takes for when they notice you."],
+  scream: ["Scream", "Once per scene. The second one is already less scary."],
+  laugh: ["Evil laugh", "For a villain entrance or a lost round."],
+  crowd: ["Crowd", "Loop it low for markets and streets."],
+  applause: ["Applause", "Start it slightly after the win, the way real people react."],
+  squish: ["Squish and splat", "For slime, mud and stomped enemies. Rotate the takes."],
+  pop: ["Pop", "For bubbles, balloons and friendly taps. Raise the pitch with each one in a chain."],
+  portal: ["Portal", "One sound going in and a reversed one coming out."],
+  magic: ["Magic", "Bright takes for healing and blessings. Give fire and ice their own sounds."],
+  ice: ["Ice spell", "For freezing and shattering. Slow the enemy in the same frame."],
+  electric: ["Electric", "Loop it for a live wire, or cut a short piece for a zap."],
+  dig: ["Digging", "One per shovel stroke, on the frame where the blade enters the ground."],
+  camera: ["Camera", "Pair it with a short white flash and freeze the picture."],
+  creak: ["Creak", "Old floors and doors. Use it where the player tries to be quiet."],
+  cloth: ["Cloth", "For capes, bags and changing clothes. Soft enough to play often."],
+  glitch: ["Glitch", "For broken screens and hacked enemies. Cut the music for a moment with it."],
+  cash: ["Cash register", "For a sale or a purchase. Use a coin sound for small amounts."],
 };
 const names = Object.keys(events);
 for (const n of names) if (!ABOUT[n]) throw new Error(`No page text for ${n}`);
@@ -48,7 +125,7 @@ const rows = names.map((n) => {
   return [n, Object.keys(styles).filter((s) => events[n][s]).flatMap((s) => takes(events[n][s]).filter((t) => !seen.has(t.id) && seen.add(t.id)).map((t, i) => ({ s, i: i + 1, ...t })))];
 });
 const count = new Set(rows.flatMap(([, r]) => r.map((t) => t.id))).size, slug = (n) => n.replace(/_/g, "-");
-const title = `${count} free game sound effects sorted by game event`, d = `Play and download CC0 sound effects for games, sorted by what happens: jump, coin, hit, game over, win, explosion, footsteps, UI clicks. With a note on when to play each one.`;
+const title = `${count} free game sound effects sorted by game event`, d = `Play and download CC0 sound effects for games, sorted by what happens: jump, coin, hit, game over, win, rain, thunder, gunshot, bell, car horn, UI clicks. With a note on when to play each one.`;
 writeFileSync("public/sounds-list.html", `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -61,7 +138,7 @@ writeFileSync("public/sounds-list.html", `<!doctype html>
 <main>
 <nav><a href="/">Video sounds</a> · <a href="/games/">Game sounds</a> · <a href="/3d-models/">3D models</a> · <a href="${REPO}">GitHub</a></nav>
 <h1>Free game sound effects, sorted by what happens in the game</h1>
-<p>${count} MP3 files for ${names.length} game events, in four styles: ${Object.keys(styles).join(", ")}. All CC0, by <a href="https://kenney.nl">Kenney</a>: use them in commercial games without credit. We trimmed the silence, evened out the loudness and sorted them.</p>
+<p>${count} MP3 files for ${names.length} game events, in four styles: ${Object.keys(styles).join(", ")}. All CC0, by <a href="https://kenney.nl">Kenney</a> and the authors on <a href="https://opengameart.org">OpenGameArt</a> (<a href="${REPO}/blob/main/more-sounds.json">sources</a>): use them in commercial games without credit. We trimmed the silence, evened out the loudness and sorted them.</p>
 <p class="more">${names.map((n) => `<a href="#${slug(n)}">${ABOUT[n][0]}</a>`).join(" · ")}</p>
 <h2>Get a matching set in one go</h2>
 <p>Connect the free server and tell your coding agent what happens in your game. It fetches every sound from one style.</p>
@@ -69,7 +146,7 @@ ${pre(`claude mcp add --transport http game-sfx ${HOST}/mcp\ncodex mcp add game-
 ${rows.map(([n, r]) => `<h2 id="${slug(n)}">${ABOUT[n][0]}</h2>
 <p>${ABOUT[n][1]}</p>
 <div class="takes">${r.map((t) => `<div><button data-src="/games/sounds/${t.id}.mp3">${cap(t.s)} ${t.i}</button><a href="/games/sounds/${t.id}.mp3" download="${t.s}-${n}-${t.i}.mp3" aria-label="Download ${t.s} ${ABOUT[n][0].toLowerCase()} ${t.i}">MP3</a><small>${t.seconds} s</small></div>`).join("")}</div>`).join("\n")}
-<footer>Not affiliated with Kenney. Sorted by Anvol, Inc., December 22, 2026. <a href="/games/privacy">Privacy</a></footer>
+<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 22, 2026. <a href="/games/privacy">Privacy</a></footer>
 </main>
 <script>
 const player = new Audio(); let on;
@@ -86,7 +163,7 @@ writeFileSync("public/index.html", home.replace(/<!-- links -->[\s\S]*?<!-- \/li
 writeFileSync("public/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/sounds-list"].map((p) => `<url><loc>${HOST}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync("public/llms.txt", `# Game Sound Effects
 
-> 606 free CC0 sound effects for games by Kenney, trimmed and leveled, sorted by what happens in the game and by style.
+> ${index.length} free CC0 sound effects for games by Kenney and OpenGameArt authors, trimmed and leveled, sorted by what happens in the game and by style.
 
 MCP server (streamable HTTP, no key): ${HOST}/mcp
 Every file with its length: ${HOST}/index.json (files are at ${HOST}/sounds/<id>.mp3)

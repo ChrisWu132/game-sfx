@@ -1,6 +1,6 @@
 # Game Sound Effects
 
-606 real sound effects your coding agent can fetch by itself: jump, coin, hit, hurt, game over, win, explosion, laser, footsteps, doors, cards, dice, UI clicks.
+842 real sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, car horns, UI clicks.
 
 Tell the agent what happens in your game and pick a style. It gets one matching set, already trimmed and leveled, with direct MP3 links and a command that downloads them all. CC0: free for commercial games, no credit required.
 
@@ -45,10 +45,10 @@ npx wrangler dev --port 8790
 npm test
 ```
 
-`build.py` rebuilds the library from the original packs (needs Python with numpy, and ffmpeg).
+`build.py` rebuilds the library from the original packs and `build-more.py` adds the OpenGameArt recordings (needs Python with numpy, and ffmpeg).
 
 ## License
 
-Sounds: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), made by [Kenney](https://kenney.nl). We trimmed the silence, evened out the loudness and saved them as mono MP3. If you like them, [support Kenney](https://kenney.nl/donate). Not affiliated with or endorsed by Kenney.
+Sounds: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 606 are by [Kenney](https://kenney.nl), 236 come from authors on [OpenGameArt](https://opengameart.org), listed file by file in `more-sounds.json`. We trimmed the silence, evened out the loudness and saved them as mono MP3. If you like them, [support Kenney](https://kenney.nl/donate). Not affiliated with or endorsed by Kenney or OpenGameArt.
 
 Code: MIT.
