@@ -46,3 +46,15 @@ test("sounds people asked for and did not get", () => {
   for (const [q, e] of [["water splash", "splash"], ["chop vegetables", "chop_food"], ["wood chopping: axe on wood", "wood_chop"], ["cash register", "cash"], ["bus horn", "car_horn"], ["car crash", "car_crash"], ["metal latch", "unlock"], ["town hall tap: grand bell", "bell"], ["dragon roar", "roar"], ["bolt action rifle", "gunshot"], ["laser gun", "shoot"], ["perfect chime", "chime"]])
     assert.equal(matchEvent(q), e, q);
 });
+
+test("the command for Claude chats makes a page that carries its own sounds", async () => {
+  const { execFileSync } = await import("node:child_process"), { mkdtempSync, writeFileSync } = await import("node:fs"), { tmpdir } = await import("node:os");
+  const page = mkdtempSync(tmpdir() + "/sfx-") + "/game.html"; writeFileSync(page, "<body><script>go()</script></body>");
+  const cmd = getGameSounds({ events: ["jump", "water splash", "rain"], style: "realistic" }, O).in_claude_or_one_file.step_2.split("game.html ")[1].split(" ");
+  for (let i = 0; i < 2; i++) execFileSync(process.execPath, [new URL("../embed.mjs", import.meta.url).pathname, page, ...cmd]);
+  const html = readFileSync(page, "utf8");
+  assert.equal(html.match(/<script id="sfx">/g).length, 1);
+  assert.ok(html.indexOf('id="sfx"') < html.indexOf("go()"));
+  for (const n of ["jump", "splash", "rain"]) assert.match(html, new RegExp(`"${n}":\\["[A-Za-z0-9+/=]{1000,}`));
+  assert.ok(!html.includes("https://"));
+});

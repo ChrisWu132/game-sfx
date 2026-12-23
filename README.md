@@ -22,6 +22,17 @@ Any client that speaks MCP over HTTP works. No account, no key.
 
 Then ask: *"Add sound effects to my game: jump, coin, hit and game over."*
 
+## In Claude chats and artifacts
+
+Links to other sites are blocked there. The tool also returns a command that puts the sounds inside your HTML file, so the game plays them anywhere, even offline:
+
+```bash
+git clone -q --depth 1 https://github.com/ChrisWu132/game-sfx
+node game-sfx/embed.mjs game.html jump=digital-audio/phaseJump1 coin=rpg-audio/handleCoins
+```
+
+Then play one with `sfx("jump")`.
+
 ## Styles
 
 | Style | Good for |

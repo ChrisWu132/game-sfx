@@ -52,7 +52,12 @@ export function getGameSounds({ events: want, style = "casual" }, origin) {
   const uniq = [...new Map(sounds.map((s) => [s.save_as, s])).values()];
   return {
     style, sounds, missing, license: LICENSE,
-    ...(uniq.length && { download: `mkdir -p sounds && cd sounds && ${uniq.map((s) => `curl -fsSo ${s.save_as} ${s.url}`).join(" && ")}` }),
+    ...(uniq.length && { in_claude_or_one_file: {
+      why: "Claude chats and artifacts block links to other sites, and Claude's sandbox cannot reach this server. There, do not put the links in the game and do not use the download command. Put the sounds inside the HTML file:",
+      step_1: 'Write the game to game.html and play sounds with sfx("name"). Names: ' + uniq.map((s) => s.save_as.replace(".mp3", "")).join(", ") + ". Do not define sfx yourself.",
+      step_2: `git clone -q --depth 1 https://github.com/ChrisWu132/game-sfx && node game-sfx/embed.mjs game.html ${uniq.map((s) => `${s.save_as.replace(".mp3", "")}=${[s.url, ...(s.seconds <= 2 ? s.alternates || [] : [])].slice(0, 3).map((u) => u.split("/sounds/")[1].replace(".mp3", "")).join(",")}`).join(" ")}`,
+      step_3: "Show game.html as the artifact. It works offline.",
+    }, download: `mkdir -p sounds && cd sounds && ${uniq.map((s) => `curl -fsSo ${s.save_as} ${s.url}`).join(" && ")}` }),
     ...(missing.length && { missing_note: "Nothing in the library fits these. Try search_sounds with other words, or tell the user it is not available." }),
   };
 }
@@ -63,14 +68,17 @@ export function searchSounds({ query, limit = 10 }, origin) {
     const own = `${s.words} ${s.id.split("/")[0].replace(/-/g, " ")}`.split(" ").map(stem);
     return [ws.reduce((n, w) => n + (own.includes(w) ? 2 : own.some((o) => o.includes(w)) ? 1 : 0), 0), s];
   }).filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, Math.min(limit, 30));
-  return { results: hits.map(([, s]) => ({ name: s.id, ...file(origin, s.id) })), license: LICENSE };
+  return {
+    results: hits.map(([, s]) => ({ name: s.id, ...file(origin, s.id) })), license: LICENSE,
+    ...(hits.length && { in_claude_or_one_file: `Claude chats and artifacts block these links. There, put the sound inside the HTML file: git clone -q --depth 1 https://github.com/ChrisWu132/game-sfx && node game-sfx/embed.mjs game.html myname=${hits[0][1].id} , then call sfx("myname") in the game.` }),
+  };
 }
 
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const TOOLS = [
   {
     name: "get_game_sounds", title: "Get game sound effects",
-    description: "Get real, ready-to-use sound effects for a game: jump, coin, hit, hurt, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, vehicles, UI clicks and more. Pass every sound the game needs in one call and pick one style, so the whole set matches. Returns direct MP3 links, one shell command that downloads them all, and the license (CC0, free for commercial use, no credit). Use it when a game needs sound effects, or has placeholder beeps to replace.",
+    description: "Get real, ready-to-use sound effects for a game: jump, coin, hit, hurt, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, vehicles, UI clicks and more. Pass every sound the game needs in one call and pick one style, so the whole set matches. Returns direct MP3 links, one command that downloads them all, one that puts them inside a single HTML file (needed in Claude chats and artifacts, where links are blocked), and the license (CC0, free for commercial use, no credit). Use it when a game needs sound effects, or has placeholder beeps to replace.",
     inputSchema: {
       type: "object", required: ["events"], additionalProperties: false,
       properties: {
