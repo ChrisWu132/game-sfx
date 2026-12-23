@@ -7,7 +7,7 @@ const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit r
 const ids = index.map((s) => s.id);
 const byId = new Map(index.map((s) => [s.id, s]));
 const norm = (s) => String(s).toLowerCase().replace(/[_\-]+/g, " ").trim();
-const stem = (w) => w.replace(/(ing|ed|s)$/, "");
+const stem = (w) => w.replace(/(?<=[aeiouy]\w+)(ing|ed|s)$/, ""); // "ding", "spring" and "bus" stay whole
 
 const takes = (prefix) => {
   if (/\d$/.test(prefix)) return [prefix]; // one exact file, e.g. a jingle
@@ -66,12 +66,21 @@ export function getGameSounds({ events: want, style = "casual" }, origin) {
   };
 }
 
+// What search knows about each sound: its own name, then the words of every event that uses it, then its folder.
+const words = index.map((s) => {
+  const name = norm(s.id.split("/")[1].replace(/([a-z])([A-Z])/g, "$1 $2")), text = [s.words];
+  return { s, name, text };
+});
+for (const e of Object.values(events)) for (const style of Object.keys(styles)) if (e[style]) { const t = new Set(takes(e[style])); for (const w of words) if (t.has(w.s.id)) w.text.push(e.words); }
+for (const w of words) { w.phrase = ` ${w.name} | ${norm(w.text.join(" | "))} `; w.name = new Set(w.name.split(" ").map(stem)); w.text = new Set(norm(w.text.join(" ")).split(/\s+/).map(stem)); w.folder = norm(w.s.id.split("/")[0]).split(" ").map(stem); }
+
 export function searchSounds({ query, limit = 10 }, origin) {
-  const ws = norm(query).split(/\s+/).map(stem).filter((w) => w.length > 1);
-  const hits = index.map((s) => {
-    const own = `${s.words} ${s.id.split("/")[0].replace(/-/g, " ")}`.split(" ").map(stem);
-    return [ws.reduce((n, w) => n + (own.includes(w) ? 2 : own.some((o) => o.includes(w)) ? 1 : 0), 0), s];
-  }).filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, Math.min(limit, 30));
+  const q = norm(query), ws = q.split(/\s+/).map(stem).filter((w) => w.length > 1);
+  const fit = (x, w) => x.name.has(w) ? 3 : x.text.has(w) ? 2 : w.length > 2 && [...x.text].some((o) => o.includes(w)) ? 1 : x.folder.includes(w) ? 0.3 : 0;
+  // A rare word says more than a common one: "wood hammer" is about the hammer.
+  const rare = ws.map((w) => Math.log(1 + index.length / (1 + words.filter((x) => fit(x, w) >= 2).length)));
+  const hits = words.map((x) => [ws.reduce((n, w, i) => n + fit(x, w) * rare[i], 0) + (ws.length > 1 && x.phrase.includes(` ${q} `) ? 8 : 0), x.s])
+    .filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, Math.min(limit, 30));
   return {
     results: hits.map(([, s]) => ({ name: s.id, ...file(origin, s.id) })), license: LICENSE,
     ...(hits.length && { in_claude_or_one_file: `Claude chats and artifacts block these links but allow npm files. There, put this line in the HTML before the game script: ${tag([["myname", [hits[0][1].id]]])} , then call sfx("myname") in the game.` }),

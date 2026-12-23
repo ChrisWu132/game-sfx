@@ -10,7 +10,7 @@
     "land":           {"words": "land landing thud fall 落地", "retro": "impact-sounds/impactGeneric_light", "realistic": "impact-sounds/impactSoft_heavy", "casual": "impact-sounds/impactSoft_medium", "scifi": "impact-sounds/impactPlate_light"},
     "coin":           {"words": "coin collect money pickup gem score point reward 金币 得分 收集", "retro": "digital-audio/twoTone", "realistic": "rpg-audio/handleCoins", "casual": "casino-audio/chips-collide", "scifi": "digital-audio/pepSound"},
     "powerup":        {"words": "powerup power-up upgrade boost level up buff heal 升级 强化", "retro": "digital-audio/powerUp", "realistic": "music-jingles/jingles_STEEL10", "casual": "music-jingles/jingles_PIZZI10", "scifi": "digital-audio/highUp"},
-    "hit":            {"words": "hit punch attack strike 打击 攻击 命中", "retro": "digital-audio/zap", "realistic": "impact-sounds/impactPunch_medium", "casual": "impact-sounds/impactWood_light", "scifi": "sci-fi-sounds/impactMetal"},
+    "hit":            {"words": "hit punch kick attack strike 打击 攻击 命中", "retro": "digital-audio/zap", "realistic": "impact-sounds/impactPunch_medium", "casual": "impact-sounds/impactWood_light", "scifi": "sci-fi-sounds/impactMetal"},
     "hurt":           {"words": "hurt ouch lose life 受伤 掉血", "retro": "digital-audio/phaserDown", "realistic": "impact-sounds/impactPunch_heavy", "casual": "interface-sounds/error", "scifi": "digital-audio/zapThreeToneDown"},
     "game_over":      {"words": "game over lose fail defeat death die dead 失败 死亡 游戏结束 结束", "retro": "music-jingles/jingles_NES11", "realistic": "music-jingles/jingles_STEEL01", "casual": "music-jingles/jingles_PIZZI01", "scifi": "digital-audio/lowDown"},
     "win":            {"words": "win victory success complete level clear finish 胜利 过关 通关 成功", "retro": "music-jingles/jingles_NES12", "realistic": "music-jingles/jingles_STEEL02", "casual": "music-jingles/jingles_PIZZI02", "scifi": "digital-audio/zapThreeToneUp"},
@@ -47,7 +47,7 @@
     "bicycle_bell":   {"words": "bicycle bike bell", "retro": null, "realistic": "opengameart/bicycle_bell", "casual": null, "scifi": null},
     "bicycle_horn":   {"words": "bicycle rubber horn honk clown 喇叭", "retro": null, "realistic": "opengameart/bicycle_horn", "casual": null, "scifi": null},
     "doorbell":       {"words": "doorbell ring visitor 门铃", "retro": null, "realistic": "opengameart/doorbell", "casual": null, "scifi": null},
-    "chime":          {"words": "chime ding bonus perfect good timing order ready title reveal 叮", "retro": null, "realistic": null, "casual": "opengameart/chime", "scifi": null},
+    "chime":          {"words": "chime bonus perfect good timing order ready title reveal", "retro": null, "realistic": null, "casual": "opengameart/chime", "scifi": null},
     "phone_ring":     {"words": "phone ring ringing telephone call ringtone 电话", "retro": null, "realistic": "opengameart/phone_ring", "casual": null, "scifi": null},
     "chain":          {"words": "chain chains rattle metal rattle 铁链", "retro": null, "realistic": "opengameart/chain", "casual": null, "scifi": null},
     "clang":          {"words": "clang metal metallic impact grate tray plate locker anvil 金属", "retro": null, "realistic": "opengameart/clang", "casual": null, "scifi": null},
@@ -107,6 +107,9 @@
     "cloth":          {"words": "cloth fabric clothes movement blanket cape 布料", "retro": null, "realistic": "rpg-audio/cloth", "casual": null, "scifi": null},
     "glitch":         {"words": "glitch static corrupt hack 故障", "retro": null, "realistic": null, "casual": null, "scifi": "interface-sounds/glitch"},
     "cash":           {"words": "cash register purchase buy sell checkout shop 收银 购买", "retro": null, "realistic": "opengameart/cash", "casual": null, "scifi": null},
+    "ding": {"words": "ding ting service bell order up timer microwave elevator 叮", "retro": null, "realistic": "opengameart/ding", "casual": null, "scifi": null},
+    "slap": {"words": "slap smack spank dough pat 拍打", "retro": null, "realistic": "opengameart/slap", "casual": null, "scifi": null},
+    "sprinkle": {"words": "sprinkle salt pepper seasoning sugar sand 撒盐", "retro": null, "realistic": "opengameart/sprinkle", "casual": null, "scifi": null},
     "car_crash":      {"words": "car crash collision accident wreck vehicle 撞车", "retro": null, "realistic": "opengameart/car_crash", "casual": null, "scifi": null}
   }
 }

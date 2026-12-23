@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 // Workers import JSON without attributes; Node needs them.
 registerHooks({ resolve: (s, c, n) => n(s, s.endsWith(".json") ? { ...c, importAttributes: { type: "json" } } : c) });
-const { handle, matchEvent, getGameSounds } = await import("../src/worker.js").catch(async () => {
+const { handle, matchEvent, getGameSounds, searchSounds } = await import("../src/worker.js").catch(async () => {
   const src = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8")
     .replace('"./usage.js"', JSON.stringify(new URL("../src/usage.js", import.meta.url).href))
     .replace('import index from "../public/index.json";', `const index=${readFileSync(new URL("../public/index.json", import.meta.url), "utf8")};`)
@@ -18,6 +18,11 @@ test("plain words land on the right event", () => {
   for (const [q, e] of [["game over", "game_over"], ["player jumps", "jump"], ["collect a coin", "coin"], ["level complete", "win"], ["enemy hit", "hit"], ["button click", "click"], ["金币", "coin"], ["跳跃", "jump"], ["通关", "win"], ["footsteps", "footstep"], ["glass breaking", "break"], ["laser gun", "shoot"], ["player dies", "game_over"], ["level up", "powerup"]])
     assert.equal(matchEvent(q), e, q);
   assert.equal(matchEvent("duck quack"), null);
+});
+test("search finds the sound that is meant, not one that shares a word", () => {
+  for (const [q, id] of [["ding", "opengameart/ding"], ["game over", "digital-audio/lowDown"], ["wood hammer", "opengameart/hammer"], ["wood impact", "impact-sounds/impactWood"], ["heavy impact", "opengameart/ground_slam"], ["kick", "digital-audio/zap"]])
+    assert.ok(searchSounds({ query: q }, O).results[0].name.startsWith(id), q);
+  assert.equal(searchSounds({ query: "spring" }, O).results.length, 0);
 });
 test("every event in every style returns files that exist", () => {
   for (const style of Object.keys(styles)) {

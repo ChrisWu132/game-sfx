@@ -1,9 +1,9 @@
 # Game Sound Effects
 
-> 842 free CC0 sound effects for games by Kenney and OpenGameArt authors, trimmed and leveled, sorted by what happens in the game and by style.
+> 848 free CC0 sound effects for games by Kenney and OpenGameArt authors, trimmed and leveled, sorted by what happens in the game and by style.
 
 MCP server (streamable HTTP, no key): https://anvolworks.com/games/mcp
 Every file with its length: https://anvolworks.com/games/index.json (files are at https://anvolworks.com/games/sounds/<id>.mp3)
 
 ## Sounds
-- [493 free game sound effects sorted by game event](https://anvolworks.com/games/sounds-list): Play and download CC0 sound effects for games, sorted by what happens: jump, coin, hit, game over, win, rain, thunder, gunshot, bell, car horn, UI clicks. With a note on when to play each one.
+- [499 free game sound effects sorted by game event](https://anvolworks.com/games/sounds-list): Play and download CC0 sound effects for games, sorted by what happens: jump, coin, hit, game over, win, rain, thunder, gunshot, bell, car horn, UI clicks. With a note on when to play each one.
