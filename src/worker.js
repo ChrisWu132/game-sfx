@@ -103,7 +103,7 @@ export function handle(msg, origin) {
   if (method === "initialize") return ok({
     protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
     capabilities: { tools: {} },
-    serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.3" },
+    serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.4" },
     instructions: "Real sound effects for games. Call get_game_sounds once with every sound the game needs and one style.",
   });
   if (method === "ping") return ok({});

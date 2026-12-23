@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ChrisWu132/game-sound-effects",
   "title": "Game Sound Effects",
-  "description": "842 real CC0 sound effects for games: jump, coin, hit, gunshot, rain, bell, UI clicks. Matching sets as MP3.",
-  "version": "0.1.3",
+  "description": "842 real CC0 sounds for games: jump, coin, hit, gunshot, rain, bell, UI clicks. Matching MP3 sets.",
+  "version": "0.1.4",
   "websiteUrl": "https://anvolworks.com/games",
   "repository": {
     "url": "https://github.com/ChrisWu132/game-sfx",
