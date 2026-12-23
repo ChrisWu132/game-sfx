@@ -128,7 +128,7 @@ const rows = names.map((n) => {
   return [n, Object.keys(styles).filter((s) => events[n][s]).flatMap((s) => takes(events[n][s]).filter((t) => !seen.has(t.id) && seen.add(t.id)).map((t, i) => ({ s, i: i + 1, ...t })))];
 });
 const count = new Set(rows.flatMap(([, r]) => r.map((t) => t.id))).size, slug = (n) => n.replace(/_/g, "-");
-const title = `${count} free game sound effects sorted by game event`, d = `Play and download CC0 sound effects for games, sorted by what happens: jump, coin, hit, game over, win, rain, thunder, gunshot, bell, car horn, UI clicks. With a note on when to play each one.`;
+const title = `${count} free game sound effects sorted by game event`, d = `Play and download CC0 sound effects for games: jump, coin, hit, game over, rain, thunder, bell, UI clicks. With a note on when to play each one.`;
 writeFileSync("public/sounds-list.html", `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -149,7 +149,7 @@ ${pre(`claude mcp add --transport http game-sfx ${HOST}/mcp\ncodex mcp add game-
 ${rows.map(([n, r]) => `<h2 id="${slug(n)}">${ABOUT[n][0]}</h2>
 <p>${ABOUT[n][1]}</p>
 <div class="takes">${r.map((t) => `<div><button data-src="/games/sounds/${t.id}.mp3">${cap(t.s)} ${t.i}</button><a href="/games/sounds/${t.id}.mp3" download="${t.s}-${n}-${t.i}.mp3" aria-label="Download ${t.s} ${ABOUT[n][0].toLowerCase()} ${t.i}">MP3</a><small>${t.seconds} s</small></div>`).join("")}</div>`).join("\n")}
-<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 22, 2026. <a href="/games/privacy">Privacy</a></footer>
+<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 23, 2026. <a href="/games/privacy">Privacy</a> · <a href="mailto:chris@anvol.dev">chris@anvol.dev</a></footer>
 </main>
 <script>
 const player = new Audio(); let on;
