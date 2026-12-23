@@ -1,7 +1,7 @@
 // MCP server (streamable HTTP, stateless) + static files. No dependencies.
 import index from "../public/index.json";
 import { events, styles } from "../events.json";
-import { count } from "./usage.js";
+import { count, fetched } from "./usage.js";
 
 const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Sources: Kenney (kenney.nl) and OpenGameArt authors.";
 const ids = index.map((s) => s.id);
@@ -155,7 +155,11 @@ export default {
   async fetch(req, env, ctx) {
     const { url, origin, move } = place(req);
     if (move) return Response.redirect(move, 301);
-    if (url.pathname !== "/mcp") return env.ASSETS.fetch(new Request(url, req));
+    if (url.pathname !== "/mcp") {
+      const page = await env.ASSETS.fetch(new Request(url, req));
+      if (url.pathname.endsWith(".mp3")) fetched(env, ctx, req, "game-sound-effects", page);
+      return page;
+    }
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (req.method !== "POST") return new Response("Use POST (MCP streamable HTTP).", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });
     let msg;
