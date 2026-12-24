@@ -20,9 +20,8 @@ test("plain words land on the right event", () => {
   assert.equal(matchEvent("duck quack"), null);
 });
 test("search finds the sound that is meant, not one that shares a word", () => {
-  for (const [q, id] of [["ding", "opengameart/ding"], ["game over", "digital-audio/lowDown"], ["wood hammer", "opengameart/hammer"], ["wood impact", "impact-sounds/impactWood"], ["heavy impact", "opengameart/ground_slam"], ["kick", "digital-audio/zap"]])
-    assert.ok(searchSounds({ query: q }, O).results[0].name.startsWith(id), q);
-  assert.equal(searchSounds({ query: "spring" }, O).results.length, 0);
+  for (const [q, id] of [["ding", "opengameart/ding"], ["game over", "digital-audio/lowDown"], ["wood hammer", "opengameart/hammer"], ["wood impact", "impact-sounds/impactWood"], ["heavy impact", "opengameart/ground_slam"], ["kick", "digital-audio/zap"], ["spring", "opengameart/spring"], ["chair drag", undefined]])
+    assert.equal(searchSounds({ query: q }, O).results[0]?.name.startsWith(id), id && true, q);
 });
 test("every event in every style returns files that exist", () => {
   for (const style of Object.keys(styles)) {

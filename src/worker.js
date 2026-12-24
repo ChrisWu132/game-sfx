@@ -76,7 +76,7 @@ for (const w of words) { w.phrase = ` ${w.name} | ${norm(w.text.join(" | "))} `;
 
 export function searchSounds({ query, limit = 10 }, origin) {
   const q = norm(query), ws = q.split(/\s+/).map(stem).filter((w) => w.length > 1);
-  const fit = (x, w) => x.name.has(w) ? 3 : x.text.has(w) ? 2 : w.length > 2 && [...x.text].some((o) => o.includes(w)) ? 1 : x.folder.includes(w) ? 0.3 : 0;
+  const fit = (x, w) => x.name.has(w) ? 3 : x.text.has(w) ? 2 : w.length > 3 && [...x.text].some((o) => o.startsWith(w) && o.length === w.length + 1) ? 1 : x.folder.includes(w) ? 0.3 : 0;
   // A rare word says more than a common one: "wood hammer" is about the hammer.
   const rare = ws.map((w) => Math.log(1 + index.length / (1 + words.filter((x) => fit(x, w) >= 2).length)));
   const hits = words.map((x) => [ws.reduce((n, w, i) => n + fit(x, w) * rare[i], 0) + (ws.length > 1 && x.phrase.includes(` ${q} `) ? 8 : 0), x.s])
