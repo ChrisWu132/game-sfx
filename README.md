@@ -2,7 +2,7 @@
 
 909 real sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, car horns, UI clicks.
 
-Tell the agent what happens in your game and pick a style. It gets one matching set, already trimmed and leveled, with direct MP3 links and a command that downloads them all. CC0: free for commercial games, no credit required.
+Tell the agent what happens in your game and pick a style. It gets a sound for each event we have, already trimmed and leveled, with direct MP3 links and a command that downloads them all. CC0: free for commercial games, no credit required.
 
 [Listen to every sound](https://anvolworks.com/games)
 
@@ -52,7 +52,7 @@ The MP3 files are also in the package: `npm i game-sound-effects`, then `node_mo
 
 ## Tools
 
-- `get_game_sounds(events, style)`: the whole set in one call. Anything the library lacks comes back in `missing`.
+- `get_game_sounds(events, style)`: the whole set in one call. When a style has no version of a sound, or we only have something close, a `note` says so. Anything the library lacks comes back in `missing`.
 - `search_sounds(query)`: find one specific sound.
 
 The server logs which sounds were asked for and which were missing, so we know what to add.

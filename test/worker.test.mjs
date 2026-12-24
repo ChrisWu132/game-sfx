@@ -87,3 +87,19 @@ test("the listen page gets the same request, commas and all", () => {
   assert.deepEqual(u.searchParams.get("want").split(","), ["jump", "coin  gold", "a&b hit"]);
   assert.equal(getGameSounds({ events: ["xqzv"] }, O).listen, undefined);
 });
+
+test("a loose match is never passed off as the real thing", () => {
+  const ask = (event, style = "realistic") => getGameSounds({ events: [event], style }, O).sounds[0];
+  for (const [q, id] of [["footstep grass", "footstep_grass"], ["walking on snow", "footstep_snow"], ["running on wood", "footstep_wood"], ["bow shot", "arrow"], ["buy item", "cash"], ["card shuffle", "card-shuffle"], ["inventory open", "handleSmallLeather"]]) assert.ok(ask(q).url.includes(id), q);
+  for (const q of ["chest open", "harvest crop", "footstep gravel", "rock break", "door locked", "enemy death", "door knock"]) assert.match(ask(q).note, /^Closest/, q);
+  for (const q of ["footstep grass", "player jumps", "door open", "enemy hit"]) assert.equal(ask(q).note, undefined, q);
+  assert.equal(ask("inventory open", "casual").note, undefined);
+  assert.ok(!ask("chest open").url.includes("door"));
+  assert.equal(new Set(getGameSounds({ events: ["footstep grass", "footstep snow"], style: "realistic" }, O).sounds.map((s) => s.save_as)).size, 2);
+});
+test("every variant points at files that exist", () => {
+  for (const e of Object.values(events)) for (const [name, v] of Object.entries(e.variants || {})) for (const style of Object.keys(styles)) {
+    assert.equal(matchEvent(name), name); const s = getGameSounds({ events: [name], style }, O).sounds[0];
+    assert.ok(existsSync(new URL("../public" + s.url.slice(O.length), import.meta.url)), name);
+  }
+});

@@ -15,12 +15,17 @@ const takes = (prefix) => {
   return ids.filter((id) => id.startsWith(prefix) && /^[-_]?\d*$/.test(rest(id)));
 };
 
-// "enemy gets hit" -> "hit". Exact event name first, then most shared words.
+// A variant is a more exact version of an event ("footstep" -> "footstep_grass"). It wins when one of its own words was said too.
+const every = Object.assign({}, events, ...Object.values(events).map((e) => e.variants));
+const said = (text) => norm(text).split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+const vocabulary = (name) => new Set([...norm(name).split(" "), ...said(every[name].words)].map(stem));
+
+// "enemy gets hit" -> "hit". Exact name first, then most shared words.
 export function matchEvent(text) {
   const t = norm(text);
-  const exact = Object.keys(events).find((e) => norm(e) === t);
+  const exact = Object.keys(every).find((e) => norm(e) === t);
   if (exact) return exact;
-  const ws = t.split(/\s+/).map(stem);
+  const ws = said(text).filter((w) => w !== "game").map(stem); // "save game" is not "game over"
   let best = null, score = 0;
   for (const [name, e] of Object.entries(events)) {
     const own = norm(name).split(" ").map(stem);
@@ -28,10 +33,19 @@ export function matchEvent(text) {
     let n = 0;
     for (const w of ws) n += own.includes(w) ? 3 : syn.some((s) => stem(s) === w) ? 1 : 0;
     n += syn.some((s) => /[^\x00-\x7f]/.test(s) && t.includes(s)) ? 2 : 0;
-    if (n > score) [best, score] = [name, n];
+    const variant = n && Object.keys(e.variants || {}).find((v) => said(e.variants[v].words).some((s) => ws.includes(stem(s))));
+    if (variant) n += 3;
+    if (n > score) [best, score] = [variant || name, n];
   }
   return best;
 }
+
+// Words of the request that nothing in the chosen event covers, so a loose match is not passed off as the real thing.
+const FILLER = new Set("a an the of on in into to at for from with and or by up down out off over is are be get gets got my your his her its when while player enemy boss hero character npc sound sounds sfx effect effects noise game screen big small large little heavy light soft loud short long fast slow quick single new old one two loop ambient ambience".split(" ").map(stem));
+const uncovered = (text, name) => {
+  const base = Object.keys(events).find((e) => e === name || events[e].variants?.[name]), known = [...vocabulary(name), ...vocabulary(base)];
+  return said(text).filter((w) => /^[a-z']{2,}$/.test(w) && !FILLER.has(stem(w)) && !known.some((k) => k === stem(w) || (k.length > 3 && w.startsWith(k))));
+};
 
 const file = (origin, id) => ({ url: `${origin}/sounds/${id}.mp3`, seconds: byId.get(id).seconds });
 
@@ -42,14 +56,18 @@ export function getGameSounds({ events: want, style = "casual" }, origin) {
   const sounds = [], missing = [];
   for (const asked of want) {
     const event = matchEvent(asked);
-    const set = event && events[event];
+    const set = event && every[event];
     const laser = event === "shoot" && style === "realistic" && /laser|激光/i.test(asked); // the realistic one is a gunshot
     const used = set && (set[style] && !laser ? style : Object.keys(styles).find((s) => set[s]));
     if (!used) { missing.push(asked); continue; }
-    const t = takes(set[used]);
+    const t = takes(set[used]), extra = uncovered(asked, event);
+    const notes = [
+      used !== style && `No ${style} version exists; this one is ${used}.`,
+      set.closest && used === "realistic" ? `Closest we have, not a recording of exactly this: ${set.closest}.` : extra.length && `Closest match: our "${norm(event)}" sound. Nothing here is made for "${extra.join(" ")}".`,
+    ].filter(Boolean);
     sounds.push({
       event: asked, save_as: `${laser ? "laser" : event}.mp3`, ...file(origin, t[0]),
-      ...(used !== style && { note: `No ${style} version exists; this one is ${used}.` }),
+      ...(notes.length && { note: notes.join(" ") }),
       ...(t.length > 1 && { alternates: t.slice(1, 5).map((id) => file(origin, id).url) }),
     });
   }
@@ -73,7 +91,7 @@ const words = index.map((s) => {
   const name = norm(s.id.split("/")[1].replace(/([a-z])([A-Z])/g, "$1 $2")), text = [s.words];
   return { s, name, text };
 });
-for (const e of Object.values(events)) for (const style of Object.keys(styles)) if (e[style]) { const t = new Set(takes(e[style])); for (const w of words) if (t.has(w.s.id)) w.text.push(e.words); }
+for (const e of Object.values(every)) for (const style of Object.keys(styles)) if (e[style] && !(e.closest && style === "realistic")) { const t = new Set(takes(e[style])); for (const w of words) if (t.has(w.s.id)) w.text.push(e.words); }
 for (const w of words) { w.phrase = ` ${w.name} | ${norm(w.text.join(" | "))} `; w.name = new Set(w.name.split(" ").map(stem)); w.text = new Set(norm(w.text.join(" ")).split(/\s+/).map(stem)); w.folder = norm(w.s.id.split("/")[0]).split(" ").map(stem); }
 
 export function searchSounds({ query, limit = 10 }, origin) {
@@ -93,7 +111,7 @@ const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, o
 export const TOOLS = [
   {
     name: "get_game_sounds", title: "Get game sound effects",
-    description: "Get real, ready-to-use sound effects for a game: jump, coin, hit, hurt, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, vehicles, UI clicks and more. Pass every sound the game needs in one call and pick one style, so the whole set matches. Returns direct MP3 links, one command that downloads them all, one script line that plays them in Claude chats and artifacts, where links are blocked, and the license (CC0, free for commercial use, no credit). Use it when a game needs sound effects, or has placeholder beeps to replace.",
+    description: "Returns sound effects for the things that happen in a game, in one call. Pass the events in plain words, such as \"sword swing\", \"chest opening\", \"footstep on grass\", \"rain\", \"card flip\", \"menu click\", and one style. For each event it has, you get a file name to save it as, a direct MP3 link, the length and other takes when there are any, plus one command that downloads the whole set into a sounds folder for Godot, Unity, Phaser or a web project, and one script line that plays them in Claude chats and artifacts, where links are blocked. Silence is trimmed and loudness evened out. Use it when a game needs sound effects, or has placeholder beeps to replace. If a style has no version of a sound, it returns one from another style and says so. If it only has something close, a note says so; sounds the library does not have are listed under missing. CC0: commercial games are fine, no credit needed. No account or key.",
     inputSchema: {
       type: "object", required: ["events"], additionalProperties: false,
       properties: {
@@ -130,7 +148,7 @@ export function handle(msg, origin, us) {
     protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
     capabilities: { tools: {} },
     serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.4" },
-    instructions: "Real sound effects for games. Call get_game_sounds once with every sound the game needs and one style.",
+    instructions: `Sound effects for games: a library of ${index.length} sounds for web games and for engines such as Godot, Unity and Phaser. Use it when a game needs sounds for the things that happen in it: jumps, coins, hits, footsteps, doors, weapons, explosions, weather, water, animals, cooking, cards, vehicles, menus and UI clicks. get_game_sounds takes up to 40 events in plain words plus one style (retro, realistic, casual or scifi) and returns a named MP3 link for each one it has, in one call, with silence trimmed and loudness evened out. CC0, fine for commercial games. No account or key. If a style has no version of a sound, it returns one from another style and says so. If it only has something close, a note says so; sounds it does not have are listed as missing.`,
   });
   if (method === "ping") return ok({});
   if (method === "tools/list") return ok({ tools: TOOLS });
