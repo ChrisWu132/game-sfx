@@ -16,20 +16,21 @@
 .styles button{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--soft);font:500 15px/1 "Instrument Sans",sans-serif;cursor:pointer;transition:background-color .15s var(--ease)}.styles button:hover{color:var(--ink)}.styles [aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(37,34,28,.12)}
 .set{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-top:32px}
 .set button{display:grid;gap:10px;text-align:left;padding:14px 16px 12px;border:0;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:500 15px/1.2 "Instrument Sans",sans-serif;cursor:pointer;transition:background-color .15s var(--ease)}.set button:hover{background:#fff}.set svg{width:100%;height:28px;fill:#b3a88f}.set .on{background:var(--desk);color:#f0eadd}.set .on svg{fill:var(--sun)}
-@media(max-width:860px){.pitch,.two{grid-template-columns:minmax(0,1fr)}.styles button{padding:0 12px}}.pack{background:var(--desk);color:#f0eadd;border-radius:16px;padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:32px 64px}.pack .soft,.pack .small{color:#c9c0ae}.pack ul{margin:0;padding-left:18px;display:grid;gap:10px}.pack pre{white-space:pre-wrap}.pack .price{font-size:40px;line-height:1;margin-top:20px}.pack .code{background:#1b1814}@media(max-width:860px){.pack{grid-template-columns:minmax(0,1fr);padding:28px 24px}}</style>
+@media(max-width:860px){.pitch,.two{grid-template-columns:minmax(0,1fr)}.styles button{padding:0 12px}}.pack{background:var(--desk);color:#f0eadd;border-radius:16px;padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:32px 64px}.pack .soft,.pack .small{color:#c9c0ae}html{scroll-behavior:auto}.pack{--hot:var(--sun)}#pack{scroll-margin-top:-48px}.more{grid-column:1/-1;display:grid;gap:32px}.pack ul{margin:0;padding-left:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:10px 64px}.pack pre{white-space:pre-wrap}.pack .price{font-size:40px;line-height:1;margin-top:20px}.pack .code{background:#1b1814}@media(max-width:860px){.pack{grid-template-columns:minmax(0,1fr);padding:28px 24px}}</style>
 
 <header class="wrap"><nav class="top" aria-label="Main"><a class="logo" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#a33a2a"/><path d="M6 5.5l7.5 5.5L6 16.500z" fill="#fcfaf5"/><path d="M15 7.500h1.500v7H15z" fill="#f2c14e"/></svg>Anvol Works</a><a href="/">Video<span> sounds</span></a><a href="/find/">Find<span> buyers</span></a><a href="/games/" aria-current="page">Game<span> sounds</span></a><a href="/3d-models/">3D<span> models</span></a><a href="/agent-check">Agent check</a></nav></header>
 <main class="wrap">
 <div class="hero">
 <div class="pitch"><h1>Give your game its sound</h1>
 <div class="stack"><p class="lead">Tell your coding agent what happens in the game. It fetches a matching set of real sounds, already leveled and free to sell with.</p>
-<div class="code"><pre id="add">claude mcp add --transport http game-sfx https://anvolworks.com/games/mcp</pre></div><p class="soft">Making a Godot or web game? <a href="#pack">Get everything as a ready pack, $19</a></p></div></div>
+<div class="code"><pre id="add">claude mcp add --transport http game-sfx https://anvolworks.com/games/mcp</pre></div><p class="soft">Making a Godot or web game? <a href="#pack">Get 893 sounds as a ready pack, $19</a></p></div></div>
 <div class="film"><canvas id="game" role="img" aria-label="A small running game. Every jump, coin and hit plays a sound from the chosen style"></canvas><button id="play" class="btn">Play with sound</button></div>
 <div class="deck"><div class="styles" id="styles" role="group" aria-label="Style"></div><p class="soft" id="about"></p></div>
 </div>
 <section><h2>Every event in this style</h2><p class="soft" style="margin-top:12px">Free for commercial games, no credit needed. Click again for another take</p><div class="set" id="set"></div></section>
-<section id="pack"><div class="pack"><div class="stack"><h2>Ready to ship: the Game Sounds Pack</h2><p class="soft">893 sounds, made again from the original recordings: 600 play by event name, 293 more come as plain files. One payment, one download.</p><p class="price">$19</p><p><a class="btn" href="https://buy.stripe.com/9B6fZ9eKD8W6h2S9WQbZe07?client_reference_id=games-pack">Get the pack for $19</a></p><p class="small">The download opens right after payment. If it does not, or the pack does not work in your game, write to <a style="color:inherit" href="mailto:chris@anvol.dev">chris@anvol.dev</a> within 14 days for the file or your money back. The sounds stay CC0. <a style="color:inherit" href="/terms">Terms</a></p></div>
-<div class="stack"><ul><li><b>A player for Godot 4 and for web games.</b> Random takes, small pitch changes, 2D and 3D position in Godot, left and right on the web</li><li><b>31 ambient loops without a gap,</b> in 12 kinds such as rain, wind, campfire, forest and crowd. The free ones fade out</li><li><b>Even loudness.</b> Nine in ten single sounds lie within 4.3 dB of each other, 10.6 dB in the free files. Loops sit lower, as background</li><li><b>WAV files</b> for Unity, Unreal and GameMaker, sorted by game event. No player for these yet</li><li><b>A list of sources</b> with the original recording of each file</li></ul><div class="code"><pre>Sfx.play("jump")
+<section id="pack"><div class="pack"><div class="stack"><h2>Ready to ship: the Game Sounds Pack</h2><p class="soft">893 sounds, made again from the original recordings: 600 play by event name, 293 more come as plain files. One payment, one ZIP. Comes with a player for Godot 4 and web games. Unity, Unreal and GameMaker get the WAV files, no player yet.</p><p class="price">$19</p><p><a class="btn" href="https://buy.stripe.com/9B6fZ9eKD8W6h2S9WQbZe07?client_reference_id=games-pack">Get the pack for $19</a></p><p class="small">The download opens right after payment. If it does not, or the pack does not work in your game, write to <a style="color:inherit" href="mailto:chris@anvol.dev">chris@anvol.dev</a> within 14 days for the file or your money back. The sounds stay CC0. <a style="color:inherit" href="/terms">Terms</a></p></div>
+<div id="hear"></div>
+<div class="more"><ul><li><b>A player for Godot 4 and for web games.</b> Random takes, small pitch changes, 2D and 3D position in Godot, left and right on the web</li><li><b>31 ambient loops without a gap,</b> in 12 kinds such as rain, wind, campfire, forest and crowd. The free ones fade out or stop</li><li><b>Even loudness.</b> Nine in ten single sounds lie within 4.3 dB of each other, 10.6 dB in the free files. Loops sit lower, as background</li><li><b>WAV files</b> sorted by game event, for any engine</li><li><b>A list of sources</b> with the original recording of each file</li></ul><div class="code"><pre>Sfx.play("jump")
 Sfx.play_at("explosion", self)
 Sfx.loop("rain")</pre></div></div></div></section>
 <section><div class="two">
@@ -40,6 +41,7 @@ Sfx.loop("rain")</pre></div></div></div></section>
 </div></section>
 </main>
 <footer class="wrap"><div class="foot"><nav aria-label="More"><a href="/agent-check">Agent check</a><a href="/games/sounds-list">All game sounds</a><a href="https://github.com/ChrisWu132/game-sfx">GitHub</a><a href="https://glama.ai/mcp/connectors/io.github.ChrisWu132/game-sound-effects">Glama</a><a href="/games/privacy">Privacy</a><a href="/support">Support</a><a href="/terms">Terms</a><a href="mailto:chris@anvol.dev">chris@anvol.dev</a></nav><p>Made by Anvol, Inc. Updated December 24, 2026. 909 sounds by <a href="https://kenney.nl">Kenney</a>, <a href="https://opengameart.org">OpenGameArt</a> and <a href="https://zenodo.org/records/4060432">Freesound</a> authors, released as CC0. Trimmed and leveled here. Not affiliated with Kenney.</p></div></footer>
+<script src="/games/hear.js"></script>
 <script>
 const $ = (s) => document.querySelector(s), label = (s) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 $("#add").textContent = `claude mcp add --transport http game-sfx ${location.origin}/games/mcp`;
@@ -109,7 +111,8 @@ async function show() {
     b.innerHTML = `<svg viewBox="0 0 110 28" preserveAspectRatio="none" aria-hidden="true">${a.map((v, i) => `<rect x="${i * 5}" y="${28 - Math.max(1, v / 99 * 28)}" width="3.6" height="${Math.max(1, v / 99 * 28)}"/>`).join("")}</svg>`; b.prepend(label(s.event));
     b.onclick = () => { on?.classList.remove("on"); on = b; b.classList.add("on"); one.src = path(all[n++ % all.length]); one.play(); }; return b; }));
 }
-let events;
+let events, moved; for (const e of ["wheel", "touchmove", "keydown"]) addEventListener(e, () => (moved = true), { once: true, passive: true });
+function quiet() { one.pause(); on?.classList.remove("on"); if (!$("#play").hidden) return; cancelAnimationFrame(raf); me.done = true; $("#play").textContent = "Play again"; $("#play").hidden = false; } // hear.js calls this
 (async () => {
   me = fresh(); me.x = 9.3; me.y = 1.5; me.got.add(0); me.said = [["Jump", 9, 1]]; draw(); document.fonts.ready.then(draw);
   addEventListener("resize", draw);
@@ -118,6 +121,7 @@ let events;
   about = Object.fromEntries(p.style.description.split(/\. (?=\w+: )/).map((s) => s.split(/: (.*)/s))); style = p.style.enum[0];
   $("#styles").append(...p.style.enum.map((s) => { const b = document.createElement("button"); b.value = s; b.textContent = label(s); b.onclick = async () => { style = s; await show(); start(); }; return b; }));
   await show(); $("#play").onclick = start;
+  if (location.hash === "#pack" && !moved) $("#pack").scrollIntoView(); // the list above it came in late and pushed it away
 })();
 document.querySelectorAll(".code").forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = "Copy"; b.onclick = async () => { await navigator.clipboard.writeText(c.querySelector("pre").textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); }; c.append(b); });
 </script>

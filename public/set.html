@@ -15,7 +15,7 @@
 .name{font-weight:500;overflow-wrap:anywhere}.name small{display:block;font-weight:400}.wave{width:100%;height:32px;fill:#b3a88f}.on .wave{fill:var(--key)}
 .swap{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);font:500 15px/1 "Instrument Sans",sans-serif;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}.swap[hidden]{display:none}.swap:hover{background:var(--raise)}
 .tell{margin-top:40px;display:grid;gap:12px}.tell[hidden]{display:none}
-@media(max-width:640px){.list li{grid-template-columns:48px minmax(0,1fr) auto}.wave{display:none}}</style>
+@media(min-width:861px){#hear{grid-template-columns:1fr 1fr;gap:64px!important}}@media(max-width:640px){.list li{grid-template-columns:48px minmax(0,1fr) auto}.wave{display:none}}</style>
 
 <header class="wrap"><nav class="top" aria-label="Main"><a class="logo" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#a33a2a"/><path d="M6 5.5l7.5 5.5L6 16.500z" fill="#fcfaf5"/><path d="M15 7.500h1.500v7H15z" fill="#f2c14e"/></svg>Anvol Works</a><a href="/">Video<span> sounds</span></a><a href="/find/">Find<span> buyers</span></a><a href="/games/">Game<span> sounds</span></a><a href="/3d-models/">3D<span> models</span></a><a href="/agent-check">Agent check</a></nav></header>
 <main class="wrap" style="padding-top:40px">
@@ -25,11 +25,13 @@
 <p class="soft" id="status" role="status" style="margin-top:16px">Loading the set</p>
 <ul class="list" id="list"></ul>
 <div class="tell" id="tell" hidden><h3>Give your changes to your agent</h3><div class="code"><pre id="msg"></pre><button type="button" id="copy">Copy</button></div></div>
-<p class="soft" id="offer" style="margin-top:32px">Need loops that do not fade out, even loudness and a player for Godot or the web? <a id="pack" href="/games/?set=1#pack">Get the Game Sounds Pack, $19 once</a></p>
+<p class="soft" id="offer" style="margin-top:32px">Need loops that never stop, even loudness and a player for Godot or the web? <a id="pack" href="/games/?set=1#pack">Get the Game Sounds Pack, $19 once</a>. If it does not work in your game, write to <a href="mailto:chris@anvol.dev">chris@anvol.dev</a> within 14 days for your money back. No Unity player yet.</p>
 <p class="soft" id="missing" style="margin-top:32px" hidden></p>
 <p class="small" style="margin-top:32px">Every sound here is CC0: free for commercial games, no credit needed.</p>
+<section style="padding-top:64px"><h2>Hear free and paid side by side</h2><div id="hear" style="margin-top:24px"></div></section>
 </main>
 <footer class="wrap"><div class="foot"><nav aria-label="More"><a href="/agent-check">Agent check</a><a href="/games/sounds-list">All game sounds</a><a href="https://github.com/ChrisWu132/game-sfx">GitHub</a><a href="/games/privacy">Privacy</a><a href="/support">Support</a><a href="/terms">Terms</a><a href="mailto:chris@anvol.dev">chris@anvol.dev</a></nav><p>Made by Anvol, Inc. Updated December 24, 2026. 909 sounds by <a href="https://kenney.nl">Kenney</a>, <a href="https://opengameart.org">OpenGameArt</a> and <a href="https://zenodo.org/records/4060432">Freesound</a> authors, released as CC0. Trimmed and leveled here. Not affiliated with Kenney.</p></div></footer>
+<script src="/games/hear.js"></script>
 <script>
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search), label = (s) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 if (q.has("us")) $("#pack").href = "/games/?set=1&us=1#pack";
@@ -40,6 +42,7 @@ let style = q.get("style") || "casual", waves = {}, set = [], first = "", queue 
 const player = new Audio();
 const rpc = (method, params) => fetch("/games/mcp?us=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then((r) => r.json()).then((r) => r.result);
 const play = (s) => { document.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); s.li.classList.add("on"); player.src = path(s.takes[s.n]); player.play().catch(() => {}); };
+function quiet() { player.pause(); queue = []; document.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); } // hear.js calls this
 player.onended = () => { document.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); if (queue.length) play(queue.shift()); };
 function changes() {
   const now = set.filter((s) => s.n), other = style !== first; $("#tell").hidden = !now.length && !other;
