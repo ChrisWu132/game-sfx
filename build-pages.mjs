@@ -79,6 +79,8 @@ const ABOUT = {
   sawing: ["Sawing", "Match the stroke of the animation and stop on the stroke, not in the middle."],
   chop_food: ["Chopping food", "Fast repeats need small pitch changes, or it sounds like a sewing machine."],
   cooking: ["Cooking", "Loop it while the pot is on. Raise the volume as the food gets close to burning."],
+  frying_sizzle: ["Frying and sizzling", "Start it when the food touches the pan and keep it going while it cooks. Fade it out when the food is lifted, or it sounds burnt."],
+  porcelain: ["Plates and porcelain", "For a plate put down, stacked or cleared. Play it on contact, and rotate the takes in a busy kitchen."],
   dishes: ["Dishes and cutlery", "A few random clinks make a restaurant feel busy."],
   eat: ["Eating", "One crunch per bite. Three bites are enough for a whole apple."],
   drink: ["Drinking", "Use it for potions, just before the healing sound."],
@@ -159,7 +161,7 @@ writeFileSync("public/sounds-list.html", `<!doctype html>
 <main>
 <nav><a href="/">Video sounds</a> · <a href="/games/">Game sounds</a> · <a href="/3d-models/">3D models</a> · <a href="${REPO}">GitHub</a></nav>
 <h1>Free game sound effects, sorted by what happens in the game</h1>
-<p>${count} MP3 files for ${names.length} game events, in four styles: ${Object.keys(styles).join(", ")}. All CC0, by <a href="https://kenney.nl">Kenney</a> and the authors on <a href="https://opengameart.org">OpenGameArt</a> (<a href="${REPO}/blob/main/more-sounds.json">sources</a>): use them in commercial games without credit. We trimmed the silence, evened out the loudness and sorted them.</p>
+<p>${count} MP3 files for ${names.length} game events, in four styles: ${Object.keys(styles).join(", ")}. All CC0, by <a href="https://kenney.nl">Kenney</a> and the authors on <a href="https://opengameart.org">OpenGameArt</a> and Freesound (<a href="${REPO}/blob/main/more-sounds.json">sources</a>): use them in commercial games without credit. We trimmed the silence, evened out the loudness and sorted them.</p>
 <p class="more">${names.map((n) => `<a href="#${slug(n)}">${ABOUT[n][0]}</a>`).join(" · ")}</p>
 <h2>Get a matching set in one go</h2>
 <p>Connect the free server and tell your coding agent what happens in your game. It fetches every sound from one style.</p>
@@ -167,7 +169,7 @@ ${pre(`claude mcp add --transport http game-sfx ${HOST}/mcp\ncodex mcp add game-
 ${rows.map(([n, r]) => `<h2 id="${slug(n)}">${ABOUT[n][0]}</h2>
 <p>${ABOUT[n][1]}</p>
 <div class="takes">${r.map((t) => `<div><button data-src="/games/sounds/${t.id}.mp3">${cap(t.s)} ${t.i}</button><a href="/games/sounds/${t.id}.mp3" download="${t.s}-${n}-${t.i}.mp3" aria-label="Download ${t.s} ${ABOUT[n][0].toLowerCase()} ${t.i}">MP3</a><small>${t.seconds} s</small></div>`).join("")}</div>`).join("\n")}
-<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 23, 2026. <a href="/games/privacy">Privacy</a> · <a href="mailto:chris@anvol.dev">chris@anvol.dev</a></footer>
+<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 24, 2026. <a href="/games/privacy">Privacy</a> · <a href="mailto:chris@anvol.dev">chris@anvol.dev</a></footer>
 </main>
 <script>
 const player = new Audio(); let on;
@@ -184,7 +186,7 @@ writeFileSync("public/index.html", home.replace(/<!-- links -->[\s\S]*?<!-- \/li
 writeFileSync("public/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/sounds-list"].map((p) => `<url><loc>${HOST}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync("public/llms.txt", `# Game Sound Effects
 
-> ${index.length} free CC0 sound effects for games by Kenney and OpenGameArt authors, trimmed and leveled, sorted by what happens in the game and by style.
+> ${index.length} free CC0 sound effects for games by Kenney, OpenGameArt and Freesound authors, trimmed and leveled, sorted by what happens in the game and by style.
 
 MCP server (streamable HTTP, no key): ${HOST}/mcp
 Every file with its length: ${HOST}/index.json (files are at ${HOST}/sounds/<id>.mp3)

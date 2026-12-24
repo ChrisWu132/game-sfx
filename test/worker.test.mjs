@@ -63,6 +63,24 @@ test("the command for Claude chats makes a page that carries its own sounds", as
   assert.ok(!html.includes("https://"));
 });
 
+test("kitchen sounds and lasers get the right thing or a plain no", () => {
+  for (const [q, e] of [["frying pan sizzling", "frying_sizzle"], ["cooking sizzle", "frying_sizzle"], ["chopping", "chop_food"], ["knife chopping vegetables on cutting board", "chop_food"], ["chop tree", "wood_chop"], ["plate clink", "porcelain"], ["metal plate", "clang"], ["pressure plate", "lever"], ["dirty dishes", "dishes"], ["pressure leak", "hiss"], ["炸弹爆炸", "explosion"]]) assert.equal(matchEvent(q), e, q);
+  const [gun, laser] = getGameSounds({ events: ["shoot", "laser"], style: "realistic" }, O).sounds;
+  assert.match(gun.url, /gunshot/);
+  assert.ok(laser.save_as === "laser.mp3" && laser.url.includes("laser") && laser.note.startsWith("No realistic version exists"));
+});
+
+test("our own tests get marked links, everyone else the plain ones", () => {
+  const ask = (us, name, args) => handle({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }, O, us).result.structuredContent;
+  const set = { events: ["jump", "coin"], style: "retro" }, a = ask(false, "get_game_sounds", set), b = ask(true, "get_game_sounds", set);
+  for (const s of [...b.sounds, ...ask(true, "search_sounds", { query: "coin" }).results]) for (const u of [s.url, ...(s.alternates || [])]) assert.match(u, /\.mp3\?us=1$/);
+  assert.equal(b.download.match(/ 'https:\S+\.mp3\?us=1'/g).length, 2); // quoted: zsh reads a bare ? as a pattern
+  assert.ok(new URL(b.listen.url).searchParams.has("us"));
+  assert.deepEqual(b.in_claude_or_one_file, a.in_claude_or_one_file);
+  assert.deepEqual(a, getGameSounds(set, O));
+  assert.ok(!JSON.stringify(a).includes("us=1"));
+});
+
 test("the listen page gets the same request, commas and all", () => {
   const u = new URL(getGameSounds({ events: ["jump", "coin, gold", "a&b hit"], style: "retro" }, O).listen.url);
   assert.equal(u.pathname, "/games/set"); assert.equal(u.searchParams.get("style"), "retro");

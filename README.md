@@ -1,6 +1,6 @@
 # Game Sound Effects
 
-896 real sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, car horns, UI clicks.
+909 real sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, car horns, UI clicks.
 
 Tell the agent what happens in your game and pick a style. It gets one matching set, already trimmed and leveled, with direct MP3 links and a command that downloads them all. CC0: free for commercial games, no credit required.
 
@@ -68,6 +68,6 @@ npm test
 
 ## License
 
-Sounds: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 606 are by [Kenney](https://kenney.nl), 236 come from authors on [OpenGameArt](https://opengameart.org), listed file by file in `more-sounds.json`. We trimmed the silence, evened out the loudness and saved them as mono MP3. If you like them, [support Kenney](https://kenney.nl/donate). Not affiliated with or endorsed by Kenney or OpenGameArt.
+Sounds: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 606 are by [Kenney](https://kenney.nl), 290 come from authors on [OpenGameArt](https://opengameart.org) and 13 from [Freesound](https://freesound.org) authors through the [FSD50K](https://zenodo.org/records/4060432) dataset (only clips its metadata marks CC0), listed file by file in `more-sounds.json`. We trimmed the silence, evened out the loudness and saved them as mono MP3. If you like them, [support Kenney](https://kenney.nl/donate). Not affiliated with or endorsed by Kenney or OpenGameArt.
 
 Code: MIT.

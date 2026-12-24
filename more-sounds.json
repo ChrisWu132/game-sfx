@@ -114,7 +114,11 @@
 "chop_food": [
   {"from": "zuujis-cc0/opengameart-sound-effect-11/fantasy-sound-effects-tinysized-sfx/tinysized/sfx-cc0/apple-cut-02.wav"},
   {"from": "zuujis-cc0/opengameart-sound-effect-11/cut-peel-a-pumpkin/cut_pumpkin_03.ogg"},
-  {"from": "zuujis-cc0/opengameart-sound-effect-11/fantasy-sound-effects-tinysized-sfx/tinysized/sfx-cc0/apple-cut-03.wav"}
+  {"from": "zuujis-cc0/opengameart-sound-effect-11/fantasy-sound-effects-tinysized-sfx/tinysized/sfx-cc0/apple-cut-03.wav"},
+{"from": "fsd50k/dev/360794.wav", "cut": [0.5, 1.2]},
+{"from": "fsd50k/dev/360794.wav", "cut": [2.5, 3.4]},
+{"from": "fsd50k/dev/360794.wav", "cut": [3.75, 4.7]},
+{"from": "fsd50k/eval/378689.wav"}
 ],
 "cooking": [
   {"from": "zuujis-cc0/opengameart-sound-effect-11/boiling-water-loops/cooking_with_cover_01.ogg"},
@@ -478,5 +482,18 @@
 "car_crash": [
   {"mix": [["zuujis-cc0/opengameart-sound-effect-10/100-cc0-sfx/100-CC0-SFX_0/slam_03.ogg", 0.0, 1], ["public/sounds/impact-sounds/impactMetal_heavy_001.mp3", 0.01, 0.9], ["zuujis-cc0/opengameart-sound-effect-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_glass_breaking_01.ogg", 0.06, 0.8], ["zuujis-cc0/opengameart-sound-effect-11/68-workshop-sounds/workshop/workshop/workshop - loud clatter.wav", 0.22, 0.6]]},
   {"mix": [["zuujis-cc0/opengameart-sound-effect-10/100-cc0-sfx/100-CC0-SFX_0/slam_02.ogg", 0.0, 1], ["public/sounds/impact-sounds/impactMetal_heavy_003.mp3", 0.01, 0.9], ["zuujis-cc0/opengameart-sound-effect-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_glass_breaking_04.ogg", 0.06, 0.8], ["zuujis-cc0/opengameart-sound-effect-11/68-workshop-sounds/workshop/workshop/workshop - metal clatter.wav", 0.22, 0.6]]}
+],
+"frying_sizzle": [
+{"from": "fsd50k/dev/137258.wav"},
+{"from": "fsd50k/eval/132472.wav"},
+{"from": "fsd50k/dev/239639.wav"},
+{"from": "fsd50k/eval/417913.wav"}
+],
+"porcelain": [
+{"from": "fsd50k/dev/322404.wav"},
+{"from": "fsd50k/dev/322406.wav"},
+{"from": "fsd50k/dev/51161.wav"},
+{"from": "fsd50k/dev/377044.wav"},
+{"from": "fsd50k/dev/418523.wav"}
 ]
 }

@@ -3,7 +3,7 @@ import index from "../public/index.json";
 import { events, styles } from "../events.json";
 import { count, fetched, opened } from "./usage.js";
 
-const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Sources: Kenney (kenney.nl) and OpenGameArt authors.";
+const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Sources: Kenney (kenney.nl), OpenGameArt and Freesound authors.";
 const ids = index.map((s) => s.id);
 const byId = new Map(index.map((s) => [s.id, s]));
 const norm = (s) => String(s).toLowerCase().replace(/[_\-]+/g, " ").trim();
@@ -43,25 +43,27 @@ export function getGameSounds({ events: want, style = "casual" }, origin) {
   for (const asked of want) {
     const event = matchEvent(asked);
     const set = event && events[event];
-    const used = set && (set[style] ? style : Object.keys(styles).find((s) => set[s]));
+    const laser = event === "shoot" && style === "realistic" && /laser|激光/i.test(asked); // the realistic one is a gunshot
+    const used = set && (set[style] && !laser ? style : Object.keys(styles).find((s) => set[s]));
     if (!used) { missing.push(asked); continue; }
     const t = takes(set[used]);
     sounds.push({
-      event: asked, save_as: `${event}.mp3`, ...file(origin, t[0]),
+      event: asked, save_as: `${laser ? "laser" : event}.mp3`, ...file(origin, t[0]),
       ...(used !== style && { note: `No ${style} version exists; this one is ${used}.` }),
       ...(t.length > 1 && { alternates: t.slice(1, 5).map((id) => file(origin, id).url) }),
     });
   }
   const uniq = [...new Map(sounds.map((s) => [s.save_as, s])).values()];
   return {
-    style, sounds, missing, license: LICENSE,
+    style,
+    ...(sounds.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}`, what: "For the user: share this link with them. On the page they can hear every sound in this set, swap any of them for another take, and download them all as one zip." } }),
+    sounds, missing, license: LICENSE,
     ...(uniq.length && { in_claude_or_one_file: {
       why: "Claude chats and artifacts block links to other sites, so the links and the download command do not work there. They do allow npm files. Use this one line instead; nothing to download:",
       step_1: `Put this line in the HTML before the game script: ${tag(uniq.map((s) => [s.save_as.replace(".mp3", ""), [s.url, ...(s.seconds <= 2 ? s.alternates || [] : [])].slice(0, 3).map((u) => u.split("/sounds/")[1].replace(".mp3", ""))]))}`,
       step_2: 'Play a sound with sfx("name") or sfx("name", 0.5) for half volume. Do not define sfx yourself.',
       offline: "To work without internet, put the sounds inside the file: git clone -q --depth 1 https://github.com/ChrisWu132/game-sfx && node game-sfx/embed.mjs game.html followed by the text in data-sounds. Remove the script line then.",
     }, download: `mkdir -p sounds && cd sounds && ${uniq.map((s) => `curl -fsSo ${s.save_as} ${s.url}`).join(" && ")}` }),
-    ...(sounds.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}`, what: "A page for the user: hear every sound in this set, try other takes, download it as one zip." } }),
     ...(missing.length && { missing_note: "Nothing in the library fits these. Try search_sounds with other words, or tell the user it is not available." }),
   };
 }
@@ -115,8 +117,11 @@ export const TOOLS = [
   },
 ];
 
+// Our own tests (?us=1): the links in the answer carry the mark too, so files fetched from them are not counted as strangers.
+const marked = (out) => JSON.parse(JSON.stringify(out).replace(/(curl -fsSo \S+ )(\S+?\.mp3)/g, "$1'$2?us=1'").replace(/(\/sounds\/[^"\s]+\.mp3)"/g, '$1?us=1"').replace("/set?style=", "/set?us=1&style="));
+
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
-export function handle(msg, origin) {
+export function handle(msg, origin, us) {
   const { id, method, params = {} } = msg;
   if (id === undefined) return null;
   const ok = (result) => ({ jsonrpc: "2.0", id, result });
@@ -144,6 +149,7 @@ export function handle(msg, origin) {
       out = searchSounds({ query: a.query, limit: Number.isInteger(a.limit) && a.limit > 0 ? a.limit : 10 }, origin);
       console.log(JSON.stringify({ tool: "search_sounds", query: a.query, found: out.results.length }));
     } else return err(-32602, `Unknown tool: ${params.name}`);
+    if (us) out = marked(out);
     return ok({ content: [{ type: "text", text: JSON.stringify(out) }], structuredContent: out });
   }
   return err(-32601, `Method not found: ${method}`);
@@ -170,7 +176,7 @@ export default {
     if (move) return Response.redirect(move, 301);
     if (url.pathname !== "/mcp") {
       const page = await env.ASSETS.fetch(new Request(url, req));
-      if (/^\/set(\.html)?$/.test(url.pathname) || url.search === "?zip") opened(env, ctx, req, "game-sound-effects", url.search === "?zip" ? "page:zip" : "page:set");
+      if (/^\/set(\.html)?$/.test(url.pathname) || url.searchParams.has("zip")) opened(env, ctx, req, "game-sound-effects", url.searchParams.has("zip") ? "page:zip" : "page:set");
       if (url.pathname.endsWith(".mp3")) fetched(env, ctx, req, "game-sound-effects", page);
       return page;
     }
@@ -179,7 +185,7 @@ export default {
     let msg;
     try { msg = await req.json(); } catch { msg = null; }
     if (!msg || typeof msg !== "object" || Array.isArray(msg)) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Send one JSON-RPC message." } }, { status: 400, headers: CORS });
-    const res = handle(msg, origin);
+    const res = handle(msg, origin, url.searchParams.has("us"));
     count(env, ctx, req, "game-sound-effects", msg, res);
     return res ? Response.json(res, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   },
