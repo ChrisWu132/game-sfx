@@ -163,8 +163,8 @@ writeFileSync("public/sounds-list.html", `<!doctype html>
 <h1>Free game sound effects, sorted by what happens in the game</h1>
 <p>${count} MP3 files for ${names.length} game events, in four styles: ${Object.keys(styles).join(", ")}. All CC0, by <a href="https://kenney.nl">Kenney</a> and the authors on <a href="https://opengameart.org">OpenGameArt</a> and Freesound (<a href="${REPO}/blob/main/more-sounds.json">sources</a>): use them in commercial games without credit. We trimmed the silence, evened out the loudness and sorted them.</p>
 <p class="more">${names.map((n) => `<a href="#${slug(n)}">${ABOUT[n][0]}</a>`).join(" · ")}</p>
-<h2>Get a matching set in one go</h2>
-<p>Connect the free server and tell your coding agent what happens in your game. It fetches every sound from one style.</p>
+<h2>Get the sounds for your game in one go</h2>
+<p>Connect the free server and tell your coding agent what happens in your game. It fetches the sounds in the style you pick. When that style has no version of a sound, it uses another style and says so.</p>
 ${pre(`claude mcp add --transport http game-sfx ${HOST}/mcp\ncodex mcp add game-sfx --url ${HOST}/mcp`)}
 ${rows.map(([n, r]) => `<h2 id="${slug(n)}">${ABOUT[n][0]}</h2>
 <p>${ABOUT[n][1]}</p>

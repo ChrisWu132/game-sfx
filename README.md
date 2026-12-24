@@ -52,7 +52,7 @@ The MP3 files are also in the package: `npm i game-sound-effects`, then `node_mo
 
 ## Tools
 
-- `get_game_sounds(events, style)`: the whole set in one call. When a style has no version of a sound, or we only have something close, a `note` says so. Anything the library lacks comes back in `missing`.
+- `get_game_sounds(events, style)`: all your events in one call. When a style has no version of a sound, or we only have something close, a `note` says so. Anything the library lacks comes back in `missing`.
 - `search_sounds(query)`: find one specific sound.
 
 The server logs which sounds were asked for and which were missing, so we know what to add.
