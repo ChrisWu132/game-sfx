@@ -1,6 +1,6 @@
 {
   "name": "game-sound-effects",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "896 CC0 sound effects for games: jump, coin, hit, explosion, footsteps, weather, UI clicks. One script tag, works in Claude artifacts. MP3 files included.",
   "type": "module",
   "license": "MIT",
