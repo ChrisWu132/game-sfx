@@ -25,13 +25,14 @@
 <p class="soft" id="status" role="status" style="margin-top:16px">Loading the set</p>
 <ul class="list" id="list"></ul>
 <div class="tell" id="tell" hidden><h3>Give your changes to your agent</h3><div class="code"><pre id="msg"></pre><button type="button" id="copy">Copy</button></div></div>
-<p class="soft" style="margin-top:32px">Need loops that do not fade out, even loudness and a player for Godot or the web? <a href="/games/#pack">Get the Game Sounds Pack, $19 once</a></p>
+<p class="soft" style="margin-top:32px">Need loops that do not fade out, even loudness and a player for Godot or the web? <a id="pack" href="/games/?set=1#pack">Get the Game Sounds Pack, $19 once</a></p>
 <p class="soft" id="missing" style="margin-top:32px" hidden></p>
 <p class="small" style="margin-top:32px">Every sound here is CC0: free for commercial games, no credit needed.</p>
 </main>
 <footer class="wrap"><div class="foot"><nav aria-label="More"><a href="/agent-check">Agent check</a><a href="/games/sounds-list">All game sounds</a><a href="https://github.com/ChrisWu132/game-sfx">GitHub</a><a href="/games/privacy">Privacy</a><a href="/support">Support</a><a href="/terms">Terms</a><a href="mailto:chris@anvol.dev">chris@anvol.dev</a></nav><p>Made by Anvol, Inc. Updated December 22, 2026. 896 sounds by <a href="https://kenney.nl">Kenney</a> and <a href="https://opengameart.org">OpenGameArt</a> authors, released as CC0. Trimmed and leveled here. Not affiliated with Kenney.</p></div></footer>
 <script>
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search), label = (s) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+if (q.has("us")) $("#pack").href = "/games/?set=1&us=1#pack";
 const want = [...new Set((q.get("want") || "jump,coin,hit,game over").split(",").map((s) => s.trim().slice(0, 80)).filter(Boolean))].slice(0, 40);
 const path = (u) => new URL(u).pathname, id = (u) => path(u).split("/sounds/")[1].replace(".mp3", "");
 let style = q.get("style") || "casual", waves = {}, set = [], first = "", queue = [], turn = 0;
