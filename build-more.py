@@ -6,7 +6,7 @@ import sys,os,json,shutil,subprocess,urllib.request,urllib.parse
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 DL=os.path.abspath(sys.argv[1]); ROOT=os.path.dirname(os.path.abspath(__file__)); OUT=ROOT+"/public/sounds"; SR=44100
-LONG={"rain","wind","water_flow","campfire","forest","crowd","applause","crickets","siren","helicopter","ocean_wave","cooking","frying_sizzle","airplane"}
+LONG={"rain","wind","water_flow","campfire","forest","crowd","applause","crickets","siren","helicopter","ocean_wave","cooking","frying_sizzle","airplane","generator","fridge","traffic"}
 EV=json.load(open(ROOT+"/events.json"))["events"]; SRC=json.load(open(ROOT+"/more-sounds.json"))
 def load(p):
     f=ROOT+"/"+p

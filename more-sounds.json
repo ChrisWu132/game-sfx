@@ -495,5 +495,143 @@
 {"from": "fsd50k/dev/51161.wav"},
 {"from": "fsd50k/dev/377044.wav"},
 {"from": "fsd50k/dev/418523.wav"}
+],
+"owl": [
+{"from": "fsd50k/eval/415153.wav", "page": "https://freesound.org/s/415153/", "by": "howebzar", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/398734.wav", "cut": [1, 9], "page": "https://freesound.org/s/398734/", "by": "Anthousai", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/72718.wav", "cut": [4, 9], "page": "https://freesound.org/s/72718/", "by": "nigelcoop", "license": "CC0 1.0"}
+],
+"rooster": [
+{"from": "fsd50k/dev/200339.wav", "page": "https://freesound.org/s/200339/", "by": "jsbarrett", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/154957.wav", "page": "https://freesound.org/s/154957/", "by": "signorvaso", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/34119.wav", "page": "https://freesound.org/s/34119/", "by": "Charliefarley", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/371216.wav", "page": "https://freesound.org/s/371216/", "by": "Mrthenoronha", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/411424.wav", "page": "https://freesound.org/s/411424/", "by": "featherstar", "license": "CC0 1.0"}
+],
+"chicken": [
+{"from": "fsd50k/dev/233093.wav", "page": "https://freesound.org/s/233093/", "by": "JarredGibb", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/233092.wav", "page": "https://freesound.org/s/233092/", "by": "JarredGibb", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/233097.wav", "page": "https://freesound.org/s/233097/", "by": "JarredGibb", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/200330.wav", "cut": [1.5, 6.5], "page": "https://freesound.org/s/200330/", "by": "jsbarrett", "license": "CC0 1.0"}
+],
+"monkey": [
+{"from": "fsd50k/dev/332724.wav", "page": "https://freesound.org/s/332724/", "by": "sethlind", "license": "CC0 1.0"}
+],
+"wolf_howl": [
+{"from": "fsd50k/dev/378334.wav", "page": "https://freesound.org/s/378334/", "by": "Kingcornz", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/380156.wav", "page": "https://freesound.org/s/380156/", "by": "taure", "license": "CC0 1.0"}
+],
+"duck": [
+{"from": "fsd50k/eval/418509.wav", "page": "https://freesound.org/s/418509/", "by": "DrMaysta", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/233103.wav", "page": "https://freesound.org/s/233103/", "by": "JarredGibb", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/416519.wav", "cut": [8, 13], "page": "https://freesound.org/s/416519/", "by": "Zandtekenaar", "license": "CC0 1.0"}
+],
+"pig": [
+{"from": "fsd50k/dev/233181.wav", "page": "https://freesound.org/s/233181/", "by": "JarredGibb", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/233171.wav", "page": "https://freesound.org/s/233171/", "by": "JarredGibb", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/233175.wav", "page": "https://freesound.org/s/233175/", "by": "JarredGibb", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/233176.wav", "page": "https://freesound.org/s/233176/", "by": "JarredGibb", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/130783.wav", "cut": [7.5, 12.5], "page": "https://freesound.org/s/130783/", "by": "killerpig", "license": "CC0 1.0"}
+],
+"bee": [
+{"from": "fsd50k/eval/94920.wav", "cut": [2.9, 7.9], "page": "https://freesound.org/s/94920/", "by": "higginsdj", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/328398.wav", "page": "https://freesound.org/s/328398/", "by": "bajko", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/134813.wav", "page": "https://freesound.org/s/134813/", "by": "zedkah", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/201613.wav", "cut": [0, 5], "page": "https://freesound.org/s/201613/", "by": "peachmaster", "license": "CC0 1.0"}
+],
+"generator": [
+{"from": "fsd50k/eval/406110.wav", "page": "https://freesound.org/s/406110/", "by": "Yin_Yang_Jake007", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/367175.wav", "page": "https://freesound.org/s/367175/", "by": "DiscoveryME", "license": "CC0 1.0"}
+],
+"firework": [
+{"from": "fsd50k/dev/349797.wav", "page": "https://freesound.org/s/349797/", "by": "kingsrow", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/349804.wav", "page": "https://freesound.org/s/349804/", "by": "kingsrow", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/198337.wav", "page": "https://freesound.org/s/198337/", "by": "schafferdavid", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/325663.wav", "page": "https://freesound.org/s/325663/", "by": "sloppyjoe24", "license": "CC0 1.0"}
+],
+"trumpet": [
+{"from": "fsd50k/dev/376318.wav", "page": "https://freesound.org/s/376318/", "by": "jimhancock", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/413204.wav", "page": "https://freesound.org/s/413204/", "by": "joepayne", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/397353.wav", "page": "https://freesound.org/s/397353/", "by": "plasterbrain", "license": "CC0 1.0"}
+],
+"tire_skid": [
+{"from": "fsd50k/eval/233557.wav", "page": "https://freesound.org/s/233557/", "by": "waveplay", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/233558.wav", "page": "https://freesound.org/s/233558/", "by": "waveplay", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/104026.wav", "page": "https://freesound.org/s/104026/", "by": "RutgerMuller", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/178889.wav", "cut": [2, 7], "page": "https://freesound.org/s/178889/", "by": "martian", "license": "CC0 1.0"}
+],
+"casing": [
+{"from": "fsd50k/dev/337234.wav", "page": "https://freesound.org/s/337234/", "by": "Anthousai", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/337235.wav", "page": "https://freesound.org/s/337235/", "by": "Anthousai", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/406091.wav", "page": "https://freesound.org/s/406091/", "by": "Yin_Yang_Jake007", "license": "CC0 1.0"}
+],
+"sting": [
+{"from": "zuujis-cc0/opengameart-sound-effect-3/horror-hit-soundpack-1/horror_hit_soundpack_1/Horror Hit Soundpack 1/Sound/Pitches/Mid/Mid 12.wav", "page": "https://opengameart.org/content/horror-hit-soundpack-1", "license": "CC0 1.0"},
+{"from": "zuujis-cc0/opengameart-sound-effect-3/jumpscare-sound/jumpscare.wav", "page": "https://opengameart.org/content/jumpscare-sound", "license": "CC0 1.0"},
+{"from": "zuujis-cc0/opengameart-sound-effect-3/horror-hit-soundpack-1/horror_hit_soundpack_1/Horror Hit Soundpack 1/Sound/Pitches/High/High 20.wav", "page": "https://opengameart.org/content/horror-hit-soundpack-1", "license": "CC0 1.0"},
+{"from": "zuujis-cc0/opengameart-sound-effect-3/horror-hit-soundpack-1/horror_hit_soundpack_1/Horror Hit Soundpack 1/Sound/Pitches/Bassy/Bassy 5.wav", "page": "https://opengameart.org/content/horror-hit-soundpack-1", "license": "CC0 1.0"}
+],
+"snore": [
+{"from": "fsd50k/dev/180148.wav", "cut": [3.5, 8.5], "page": "https://freesound.org/s/180148/", "by": "justinstroud", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/121801.wav", "cut": [0, 5], "page": "https://freesound.org/s/121801/", "by": "BOSS MUSIC", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/376316.wav", "cut": [4, 9], "page": "https://freesound.org/s/376316/", "by": "hmsschoolwork2", "license": "CC0 1.0"}
+],
+"burp": [
+{"from": "fsd50k/dev/399766.wav", "page": "https://freesound.org/s/399766/", "by": "tehteho", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/399753.wav", "page": "https://freesound.org/s/399753/", "by": "tehteho", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/399752.wav", "page": "https://freesound.org/s/399752/", "by": "tehteho", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/399762.wav", "page": "https://freesound.org/s/399762/", "by": "tehteho", "license": "CC0 1.0"}
+],
+"gasp": [
+{"from": "fsd50k/eval/341908.wav", "cut": [0.3, 9], "page": "https://freesound.org/s/341908/", "by": "bacruz666", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/180005.wav", "page": "https://freesound.org/s/180005/", "by": "GentlemanWalrus", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/425782.wav", "cut": [0.9, 4.9], "page": "https://freesound.org/s/425782/", "by": "thatkellytrna", "license": "CC0 1.0"}
+],
+"fridge": [
+{"from": "fsd50k/dev/413566.wav", "page": "https://freesound.org/s/413566/", "by": "p0lter", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/433998.wav", "page": "https://freesound.org/s/433998/", "by": "Snake16547", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/433860.wav", "page": "https://freesound.org/s/433860/", "by": "jodybruchon", "license": "CC0 1.0"}
+],
+"tambourine": [
+{"from": "fsd50k/dev/375721.wav", "page": "https://freesound.org/s/375721/", "by": "Samulis", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/375715.wav", "page": "https://freesound.org/s/375715/", "by": "Samulis", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/276300.wav", "page": "https://freesound.org/s/276300/", "by": "beskhu", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/51318.wav", "page": "https://freesound.org/s/51318/", "by": "marvman", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/375722.wav", "page": "https://freesound.org/s/375722/", "by": "Samulis", "license": "CC0 1.0"}
+],
+"gavel": [
+{"from": "fsd50k/eval/173941.wav", "page": "https://freesound.org/s/173941/", "by": "JohnsonBrandEditing", "license": "CC0 1.0"}
+],
+"gate": [
+{"from": "fsd50k/eval/54269.wav", "page": "https://freesound.org/s/54269/", "by": "jaava73", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/399449.wav", "page": "https://freesound.org/s/399449/", "by": "celadon_noise", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/399453.wav", "page": "https://freesound.org/s/399453/", "by": "celadon_noise", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/394673.wav", "cut": [5, 10], "page": "https://freesound.org/s/394673/", "by": "ihitokage", "license": "CC0 1.0"}
+],
+"lighter": [
+{"from": "fsd50k/dev/347692.wav", "cut": [0.8, 9], "page": "https://freesound.org/s/347692/", "by": "DimitrisM", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/82422.wav", "page": "https://freesound.org/s/82422/", "by": "Vampirella17", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/256308.wav", "page": "https://freesound.org/s/256308/", "by": "Kodack", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/378644.wav", "page": "https://freesound.org/s/378644/", "by": "13FPanska_Kolar_Jan", "license": "CC0 1.0"}
+],
+"drip": [
+{"from": "fsd50k/dev/371830.wav", "page": "https://freesound.org/s/371830/", "by": "Iamgiorgio", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/259499.wav", "page": "https://freesound.org/s/259499/", "by": "Spring_Tide", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/433887.wav", "cut": [1.5, 6.5], "page": "https://freesound.org/s/433887/", "by": "jodybruchon", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/269343.wav", "cut": [7, 12], "page": "https://freesound.org/s/269343/", "by": "wshintani", "license": "CC0 1.0"}
+],
+"matchstick": [
+{"from": "fsd50k/dev/423811.wav", "page": "https://freesound.org/s/423811/", "by": "scalywhale", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/423810.wav", "page": "https://freesound.org/s/423810/", "by": "scalywhale", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/326463.wav", "page": "https://freesound.org/s/326463/", "by": "miekyj", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/423809.wav", "page": "https://freesound.org/s/423809/", "by": "scalywhale", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/386200.wav", "page": "https://freesound.org/s/386200/", "by": "ldezem", "license": "CC0 1.0"}
+],
+"traffic": [
+{"from": "fsd50k/dev/319184.wav", "page": "https://freesound.org/s/319184/", "by": "jjjeahh", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/325246.wav", "page": "https://freesound.org/s/325246/", "by": "Jeffreys2", "license": "CC0 1.0"},
+{"from": "fsd50k/eval/378258.wav", "page": "https://freesound.org/s/378258/", "by": "13GPanska_Kubinova_Karolina", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/251960.wav", "page": "https://freesound.org/s/251960/", "by": "cliftonmcarlson", "license": "CC0 1.0"},
+{"from": "fsd50k/dev/160684.wav", "page": "https://freesound.org/s/160684/", "by": "antique98", "license": "CC0 1.0"}
 ]
 }

@@ -17,7 +17,7 @@ const O = "https://x.test";
 test("plain words land on the right event", () => {
   for (const [q, e] of [["game over", "game_over"], ["player jumps", "jump"], ["collect a coin", "coin"], ["level complete", "win"], ["enemy hit", "hit"], ["button click", "click"], ["金币", "coin"], ["跳跃", "jump"], ["通关", "win"], ["footsteps", "footstep"], ["glass breaking", "break"], ["laser gun", "shoot"], ["player dies", "game_over"], ["level up", "powerup"]])
     assert.equal(matchEvent(q), e, q);
-  assert.equal(matchEvent("duck quack"), null);
+  assert.equal(matchEvent("goal net"), null);
 });
 test("search finds the sound that is meant, not one that shares a word", () => {
   for (const [q, id] of [["ding", "opengameart/ding"], ["game over", "digital-audio/lowDown"], ["wood hammer", "opengameart/hammer"], ["wood impact", "impact-sounds/impactWood"], ["heavy impact", "opengameart/ground_slam"], ["kick", "digital-audio/zap"], ["spring", "opengameart/spring"], ["chair drag", undefined]])
@@ -31,8 +31,8 @@ test("every event in every style returns files that exist", () => {
   }
 });
 test("missing sounds are reported, not faked", () => {
-  const r = getGameSounds({ events: ["jump", "duck quack"], style: "retro" }, O);
-  assert.deepEqual(r.missing, ["duck quack"]);
+  const r = getGameSounds({ events: ["jump", "goal net"], style: "retro" }, O);
+  assert.deepEqual(r.missing, ["goal net"]);
   assert.equal(r.sounds.length, 1);
 });
 test("protocol", () => {
@@ -47,8 +47,10 @@ test("protocol", () => {
 });
 
 test("sounds people asked for and did not get", () => {
-  for (const [q, e] of [["water splash", "splash"], ["chop vegetables", "chop_food"], ["wood chopping: axe on wood", "wood_chop"], ["cash register", "cash"], ["bus horn", "car_horn"], ["car crash", "car_crash"], ["metal latch", "unlock"], ["town hall tap: grand bell", "bell"], ["dragon roar", "roar"], ["bolt action rifle", "gunshot"], ["laser gun", "shoot"], ["perfect chime", "chime"]])
+  for (const [q, e] of [["water splash", "splash"], ["chop vegetables", "chop_food"], ["wood chopping: axe on wood", "wood_chop"], ["cash register", "cash"], ["bus horn", "car_horn"], ["car crash", "car_crash"], ["metal latch", "unlock"], ["town hall tap: grand bell", "bell"], ["dragon roar", "roar"], ["bolt action rifle", "gunshot"], ["laser gun", "shoot"], ["perfect chime", "chime"], ["duck quack", "duck"], ["rooster crow", "rooster"], ["wolf howl", "wolf_howl"], ["fanfare", "trumpet"], ["tire screech", "tire_screech"], ["car skid", "car_skid"], ["shell casing", "casing"], ["horror sting", "sting"], ["refrigerator hum", "fridge_hum"], ["match strike", "matchstick"], ["strike a match", "matchstick"]])
     assert.equal(matchEvent(q), e, q);
+  // The new ones do not take over words that meant something else.
+  for (const [q, e] of [["crow", "crow"], ["lightning strike", "thunder"], ["critical strike", "hit"], ["load shell", "reload"], ["victory fanfare", "win"], ["howling wind", "wind"], ["match complete", "win"], ["match found", null], ["elephant", null], ["reactor hum", null]]) assert.equal(matchEvent(q), e, q);
 });
 
 test("the command for Claude chats makes a page that carries its own sounds", async () => {
@@ -86,7 +88,7 @@ test("the paid pack is named only when the free library cannot do what was asked
   for (const a of [{ events: ["jump", "rain", "campfire"] }, { events: ["jump"], format: "mp3" }, { events: ["jump loop"] }, { events: ["xqzv"], format: "wav" }]) assert.equal(ask(a), undefined);
   assert.match(ask({ events: ["rain loop", "jump"] }), /free editor.*seamless loops for rain\. It costs \$19 once: https:\S+from=mcp#pack$/);
   assert.match(ask({ events: ["jump", "porcelain"], format: "wav" }), /ffmpeg -i jump\.mp3 jump\.wav\. .*1 of the 2 sounds above as WAV/);
-  assert.doesNotMatch(ask({ events: ["porcelain"], format: "ogg" }), /\$|pack/i);
+  assert.doesNotMatch(ask({ events: ["porcelain", "horror sting"], format: "ogg" }), /\$|pack/i);
   assert.doesNotMatch(ask({ events: ["rain loop"], format: "wav" }, "https://games.anvolworks.com"), /\$|pack|from=mcp/i); // ChatGPT
   const free = (a) => { const { limit_note, ...rest } = getGameSounds(a, O); return rest; };
   assert.deepEqual(free({ events: ["jump"], format: "wav" }), free({ events: ["jump"] }));

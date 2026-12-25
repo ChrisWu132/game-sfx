@@ -17,7 +17,8 @@ const takes = (prefix) => {
 
 // A variant is a more exact version of an event ("footstep" -> "footstep_grass"). It wins when one of its own words was said too.
 const every = Object.assign({}, events, ...Object.values(events).map((e) => e.variants));
-const said = (text) => norm(text).split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+// "match strike" is a matchstick; the match in "match found" is not.
+const said = (text) => norm(text).replace(/\bmatch(es)?\b/g, (m, _, at, t) => /\b(strik(e|es|ing)|struck|light(s|ing)?|lit|ignit(e|es|ing))\b/.test(t) ? "matchstick" : m).split(/[^\p{L}\p{N}']+/u).filter(Boolean);
 const vocabulary = (name) => new Set([...norm(name).split(" "), ...said(every[name].words)].map(stem));
 
 // "enemy gets hit" -> "hit". Exact name first, then most shared words.
@@ -25,7 +26,7 @@ export function matchEvent(text) {
   const t = norm(text);
   const exact = Object.keys(every).find((e) => norm(e) === t);
   if (exact) return exact;
-  const ws = said(text).filter((w) => w !== "game").map(stem); // "save game" is not "game over"
+  const ws = said(text).filter((w) => !/^(game|match(es)?)$/.test(w)).map(stem); // "save game" is not "game over"
   let best = null, score = 0;
   for (const [name, e] of Object.entries(events)) {
     const own = norm(name).split(" ").map(stem);
@@ -58,7 +59,7 @@ const LOOPS = "rain wind water_flow ocean_wave campfire forest crickets crowd he
 const PACK = "https://anvolworks.com/games/?from=mcp#pack";
 function limitNote(sounds, format, origin) {
   const loops = [...new Set(sounds.filter((s) => /\bloop(s|ed|ing|able)?\b|\bseamless|循环/i.test(s.event)).map((s) => s.save_as.replace(".mp3", "")).filter((e) => LOOPS.includes(e)))].map(norm);
-  const other = format !== "mp3" && sounds.length > 0, F = format.toUpperCase(), have = sounds.filter((s) => !s.url.includes("/freesound/")).length; // the pack is older than the Freesound recordings
+  const other = format !== "mp3" && sounds.length > 0, F = format.toUpperCase(), have = sounds.filter((s) => !/\/freesound\/|\/sting-/.test(s.url)).length; // the pack is older than these recordings
   const paid = [other && have && `${have} of the ${sounds.length} sounds above as ${F}, made from the original recordings`, loops.length && `seamless loops for ${loops.join(", ")}`].filter(Boolean);
   return [
     other && `${F} was asked for, and this library is MP3 only. ffmpeg converts the files for free: ffmpeg -i ${sounds[0].save_as} ${sounds[0].save_as.replace("mp3", format)}`,

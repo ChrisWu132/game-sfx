@@ -7,7 +7,8 @@
   },
   "events": {
     "jump":           {"words": "jump hop leap bounce 跳 跳跃", "retro": "digital-audio/phaseJump", "realistic": "rpg-audio/cloth", "casual": "interface-sounds/pluck", "scifi": "digital-audio/phaserUp", "variants": {
-      "spring_jump": {"words": "trampoline spring pad bouncy", "realistic": "opengameart/spring"}}},
+      "spring_jump": {"words": "trampoline spring pad bouncy", "realistic": "opengameart/spring"},
+      "jump_scare": {"words": "scare", "realistic": "opengameart/sting"}}},
     "land":           {"words": "land landing thud fall 落地", "retro": "impact-sounds/impactGeneric_light", "realistic": "impact-sounds/impactSoft_heavy", "casual": "impact-sounds/impactSoft_medium", "scifi": "impact-sounds/impactPlate_light"},
     "coin":           {"words": "coin collect money pickup gem score point reward 金币 得分 收集", "retro": "digital-audio/twoTone", "realistic": "rpg-audio/handleCoins", "casual": "casino-audio/chips-collide", "scifi": "digital-audio/pepSound"},
     "powerup":        {"words": "powerup power-up upgrade boost level up buff heal 升级 强化", "retro": "digital-audio/powerUp", "realistic": "music-jingles/jingles_STEEL10", "casual": "music-jingles/jingles_PIZZI10", "scifi": "digital-audio/highUp", "variants": {
@@ -36,11 +37,13 @@
       "chest_open": {"words": "chest treasure lid", "realistic": "rpg-audio/creak", "closest": "a creaking hinge"},
       "inventory_open": {"words": "inventory bag backpack", "realistic": "rpg-audio/handleSmallLeather", "casual": "interface-sounds/open", "scifi": "interface-sounds/open", "closest": "a small leather bag being handled"},
       "menu_open": {"words": "menu popup panel settings", "casual": "interface-sounds/open", "scifi": "interface-sounds/open"},
-      "door_locked": {"words": "locked", "realistic": "opengameart/unlock-4", "closest": "a door lock turning"}}},
+      "door_locked": {"words": "locked", "realistic": "opengameart/unlock-4", "closest": "a door lock turning"},
+      "gate_open": {"words": "gate", "realistic": "freesound/gate-3"}}},
     "door_close":     {"words": "door close shut slam 关门", "retro": null, "realistic": "rpg-audio/doorClose", "casual": "interface-sounds/close", "scifi": "sci-fi-sounds/doorClose", "variants": {
       "chest_close": {"words": "chest treasure lid", "realistic": "impact-sounds/impactWood_heavy", "closest": "a heavy wood hit"},
       "inventory_close": {"words": "inventory bag backpack", "realistic": "rpg-audio/handleSmallLeather", "casual": "interface-sounds/close", "scifi": "interface-sounds/close", "closest": "a small leather bag being handled"},
-      "menu_close": {"words": "menu popup panel settings", "casual": "interface-sounds/close", "scifi": "interface-sounds/close"}}},
+      "menu_close": {"words": "menu popup panel settings", "casual": "interface-sounds/close", "scifi": "interface-sounds/close"},
+      "gate_close": {"words": "gate", "realistic": "freesound/gate-2"}}},
     "sword":          {"words": "sword spear thrust stab knife blade slash slice weapon melee 剑 刀", "retro": null, "realistic": "rpg-audio/knifeSlice", "casual": null, "scifi": null, "variants": {
       "sword_swing": {"words": "swing", "realistic": "rpg-audio/knifeSlice"},
       "sword_draw": {"words": "draw unsheathe sheathe equip", "realistic": "rpg-audio/drawKnife"},
@@ -66,14 +69,16 @@
     "engine":         {"words": "engine motor spaceship thruster vehicle drive 引擎", "retro": null, "realistic": null, "casual": null, "scifi": "sci-fi-sounds/spaceEngineSmall"},
     "shield":         {"words": "shield force field magic barrier 护盾", "retro": "digital-audio/phaserUp", "realistic": null, "casual": null, "scifi": "sci-fi-sounds/forceField", "variants": {
       "shield_block": {"words": "block bash hit", "realistic": "impact-sounds/impactPlate_medium", "scifi": "sci-fi-sounds/forceField", "closest": "a metal plate being hit"}}},
-    "car_horn":       {"words": "car horn honk vehicle beep bus truck 汽车喇叭", "retro": null, "realistic": "opengameart/car_horn", "casual": null, "scifi": null},
+    "car_horn":       {"words": "car horn honk vehicle beep bus truck 汽车喇叭", "retro": null, "realistic": "opengameart/car_horn", "casual": null, "scifi": null, "variants": {
+      "car_skid": {"words": "skid skidding drift drifting screech screeching brake burnout tire tires", "realistic": "freesound/tire_skid"}}},
     "unlock":         {"words": "unlock lock door key keys pick lockpick padlock latch metal 开锁 钥匙", "retro": null, "realistic": "opengameart/unlock", "casual": null, "scifi": null, "variants": {
       "achievement": {"words": "achievement badge trophy level character skin skill", "retro": "music-jingles/jingles_NES12", "realistic": "music-jingles/jingles_STEEL02", "casual": "music-jingles/jingles_PIZZI02", "scifi": "digital-audio/zapThreeToneUp"}}},
     "thunder":        {"words": "thunder lightning storm strike 打雷", "retro": null, "realistic": "opengameart/thunder", "casual": null, "scifi": null},
     "rain":           {"words": "rain raining downpour storm 下雨", "retro": null, "realistic": "opengameart/rain", "casual": null, "scifi": null},
     "wind":           {"words": "wind breeze gust blowing 风", "retro": null, "realistic": "opengameart/wind", "casual": null, "scifi": null},
     "water_flow":     {"words": "water flow flowing running river stream creek brook waterfall tap 水流", "retro": null, "realistic": "opengameart/water_flow", "casual": null, "scifi": null, "variants": {
-      "watering": {"words": "plant plants garden crops can", "realistic": "opengameart/pour", "closest": "water being poured"}}},
+      "watering": {"words": "plant plants garden crops can", "realistic": "opengameart/pour", "closest": "water being poured"},
+      "water_drop": {"words": "drip dripping drop drops droplet leaky", "realistic": "freesound/drip"}}},
     "ocean_wave":     {"words": "ocean wave waves sea beach surf 海浪", "retro": null, "realistic": "opengameart/ocean_wave", "casual": null, "scifi": null},
     "splash":         {"words": "splash water dive dock fishing 水花", "retro": null, "realistic": "opengameart/splash", "casual": null, "scifi": null, "variants": {
       "fishing_cast": {"words": "cast rod", "realistic": "opengameart/whoosh", "closest": "a whoosh"},
@@ -174,6 +179,34 @@
     "clap": {"words": "clap hand hands single 拍手", "retro": null, "realistic": "opengameart/clap", "casual": null, "scifi": null},
     "whip": {"words": "whip lash crack 鞭子", "retro": null, "realistic": "opengameart/whip", "casual": null, "scifi": null},
     "drumroll": {"words": "drumroll drum roll suspense reveal snare 鼓点", "retro": null, "realistic": "opengameart/drumroll", "casual": null, "scifi": null},
-    "car_crash":      {"words": "car crash collision accident wreck vehicle 撞车", "retro": null, "realistic": "opengameart/car_crash", "casual": null, "scifi": null}
+    "car_crash":      {"words": "car crash collision accident wreck vehicle 撞车", "retro": null, "realistic": "opengameart/car_crash", "casual": null, "scifi": null},
+    "owl":            {"words": "owl hoot hooting night 猫头鹰", "realistic": "freesound/owl"},
+    "rooster":        {"words": "rooster cockerel crow crowing cockadoodledoo farm 公鸡", "realistic": "freesound/rooster"},
+    "chicken":        {"words": "chicken hen cluck clucking farm 母鸡", "realistic": "freesound/chicken", "variants": {
+      "fried_chicken": {"words": "fry fried frying", "realistic": "freesound/frying_sizzle"}}},
+    "monkey":         {"words": "monkey howler jungle 猴子", "realistic": "freesound/monkey", "closest": "howler monkeys howling in the wild, not the chatter of a small monkey"},
+    "wolf_howl":      {"words": "wolf howl howling werewolf 狼", "realistic": "freesound/wolf_howl"},
+    "duck":           {"words": "duck quack quacking mallard 鸭子", "realistic": "freesound/duck"},
+    "pig":            {"words": "pig oink piglet hog farm 猪", "realistic": "freesound/pig"},
+    "bee":            {"words": "bee buzz buzzing honeybee bumblebee hive beehive 蜜蜂", "realistic": "freesound/bee"},
+    "generator":      {"words": "generator diesel power machine 发电机", "realistic": "freesound/generator"},
+    "firework":       {"words": "firework fireworks 烟花", "realistic": "freesound/firework"},
+    "trumpet":        {"words": "trumpet fanfare tada herald 号角 小号", "realistic": "freesound/trumpet"},
+    "tire_skid":      {"words": "tire tires tyre tyres skid skidding drift drifting car 漂移 刹车", "realistic": "freesound/tire_skid", "variants": {
+      "tire_screech": {"words": "screech screeching squeal squealing brake burnout", "realistic": "freesound/tire_skid"}}},
+    "casing":         {"words": "casing casings shell shells bullet drop 弹壳", "realistic": "freesound/casing"},
+    "sting":          {"words": "sting stinger horror scary jumpscare scare 惊吓", "realistic": "opengameart/sting"},
+    "snore":          {"words": "snore snoring 打呼 打鼾", "realistic": "freesound/snore"},
+    "burp":           {"words": "burp belch 打嗝", "realistic": "freesound/burp"},
+    "gasp":           {"words": "gasp gasping surprised shocked 倒吸", "realistic": "freesound/gasp"},
+    "fridge":         {"words": "fridge refrigerator freezer kitchen 冰箱", "realistic": "freesound/fridge", "variants": {
+      "fridge_hum": {"words": "hum humming", "realistic": "freesound/fridge"}}},
+    "tambourine":     {"words": "tambourine percussion 铃鼓", "realistic": "freesound/tambourine"},
+    "gavel":          {"words": "gavel judge courtroom 法槌", "realistic": "freesound/gavel"},
+    "gate":           {"words": "gate metal 铁门", "realistic": "freesound/gate"},
+    "lighter":        {"words": "lighter zippo flick cigarette 打火机", "realistic": "freesound/lighter"},
+    "drip":           {"words": "drip dripping drop droplet water leaky faucet 滴水", "realistic": "freesound/drip"},
+    "matchstick":     {"words": "matchstick matches matchbox strike striking lit ignite 火柴", "realistic": "freesound/matchstick"},
+    "traffic":        {"words": "traffic highway freeway motorway road cars 车流", "realistic": "freesound/traffic"}
   }
 }

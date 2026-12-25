@@ -132,6 +132,31 @@ const ABOUT = {
   cloth: ["Cloth", "For capes, bags and changing clothes. Soft enough to play often."],
   glitch: ["Glitch", "For broken screens and hacked enemies. Cut the music for a moment with it."],
   cash: ["Cash register", "For a sale or a purchase. Use a coin sound for small amounts."],
+  owl: ["Owl", "Two hoots and a long silence say midnight. Do not loop it."],
+  rooster: ["Rooster", "Play it once at sunrise, so players learn that a new day has started."],
+  chicken: ["Chicken", "Short clucks at random gaps. Change the pitch a little for each hen."],
+  monkey: ["Monkey", "Howler monkeys, recorded in the wild in Costa Rica: a long low howl for a jungle, not the chatter of a small monkey."],
+  wolf_howl: ["Wolf howl", "A warning that the night is not safe. Play it from far away before any wolf is on screen."],
+  duck: ["Duck", "The first take is a single quack for a click. The others are ducks talking on a pond."],
+  pig: ["Pig", "Grunts for walking around, the longer takes for feeding time."],
+  bee: ["Bee", "Turn the volume up and down with the distance, and pan it as the bee flies past. The last take is a whole hive."],
+  generator: ["Generator", "Loop it with a crossfade and fade by distance. When it stops, let the lights go out in the same frame."],
+  firework: ["Firework", "Show the burst first and let the bang follow a moment later. Rotate the takes for a finale."],
+  trumpet: ["Trumpet fanfare", "For a king, a prize or a new rank. The second take is a lone trumpet, the others a brass section."],
+  tire_skid: ["Tire skid", "Start it when the wheels lose grip, not when the brake is pressed, and cut it when they grip again."],
+  casing: ["Shell casing", "Play it about half a second after the shot, when the casing reaches the floor. Keep it quiet."],
+  sting: ["Horror sting", "One hit on the frame the monster appears. Silence before it makes it twice as loud."],
+  snore: ["Snoring", "For a sleeping guard. When it stops, the player should worry."],
+  burp: ["Burp", "After a potion or a meal. Funny once, so do not play it every time."],
+  gasp: ["Gasp", "For a surprise, or the first breath after coming up from under water."],
+  fridge: ["Refrigerator hum", "Loop it low in a kitchen or a shop. Players notice it only when it stops."],
+  tambourine: ["Tambourine", "Single hits for a beat or a menu step. The last take is a long shake."],
+  gavel: ["Gavel", "For a verdict or a sold item. Stamp the text on screen with the first knock."],
+  gate: ["Metal gate", "The second take closes and the third opens. Slow the animation down to match the creak."],
+  lighter: ["Lighter", "Show the flame on the second click, not the first. A lighter that fails once feels real."],
+  drip: ["Water drip", "For caves, cellars and leaky taps. Uneven gaps sound wetter than a steady beat."],
+  matchstick: ["Match strike", "Light the scene when the flame flares up, a moment after the scratch."],
+  traffic: ["Traffic", "A bed for a city street. Loop it with a crossfade and add single horns on top."],
 };
 const names = Object.keys(events);
 for (const n of names) if (!ABOUT[n]) throw new Error(`No page text for ${n}`);
@@ -169,7 +194,7 @@ ${pre(`claude mcp add --transport http game-sfx ${HOST}/mcp\ncodex mcp add game-
 ${rows.map(([n, r]) => `<h2 id="${slug(n)}">${ABOUT[n][0]}</h2>
 <p>${ABOUT[n][1]}</p>
 <div class="takes">${r.map((t) => `<div><button data-src="/games/sounds/${t.id}.mp3">${cap(t.s)} ${t.i}</button><a href="/games/sounds/${t.id}.mp3" download="${t.s}-${n}-${t.i}.mp3" aria-label="Download ${t.s} ${ABOUT[n][0].toLowerCase()} ${t.i}">MP3</a><small>${t.seconds} s</small></div>`).join("")}</div>`).join("\n")}
-<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 24, 2026. <a href="/games/privacy">Privacy</a> · <a href="mailto:chris@anvol.dev">chris@anvol.dev</a></footer>
+<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 25, 2026. <a href="/games/privacy">Privacy</a> · <a href="mailto:chris@anvol.dev">chris@anvol.dev</a></footer>
 </main>
 <script>
 const player = new Audio(); let on;
