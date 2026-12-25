@@ -81,6 +81,17 @@ test("our own tests get marked links, everyone else the plain ones", () => {
   assert.ok(!JSON.stringify(a).includes("us=1"));
 });
 
+test("the paid pack is named only when the free library cannot do what was asked", () => {
+  const ask = (a, origin = O) => getGameSounds({ style: "realistic", ...a }, origin).limit_note;
+  for (const a of [{ events: ["jump", "rain", "campfire"] }, { events: ["jump"], format: "mp3" }, { events: ["jump loop"] }, { events: ["xqzv"], format: "wav" }]) assert.equal(ask(a), undefined);
+  assert.match(ask({ events: ["rain loop", "jump"] }), /free editor.*seamless loops for rain\. It costs \$19 once: https:\S+from=mcp#pack$/);
+  assert.match(ask({ events: ["jump", "porcelain"], format: "wav" }), /ffmpeg -i jump\.mp3 jump\.wav\. .*1 of the 2 sounds above as WAV/);
+  assert.doesNotMatch(ask({ events: ["porcelain"], format: "ogg" }), /\$|pack/i);
+  assert.doesNotMatch(ask({ events: ["rain loop"], format: "wav" }, "https://games.anvolworks.com"), /\$|pack|from=mcp/i); // ChatGPT
+  const free = (a) => { const { limit_note, ...rest } = getGameSounds(a, O); return rest; };
+  assert.deepEqual(free({ events: ["jump"], format: "wav" }), free({ events: ["jump"] }));
+});
+
 test("the listen page gets the same request, commas and all", () => {
   const u = new URL(getGameSounds({ events: ["jump", "coin, gold", "a&b hit"], style: "retro" }, O).listen.url);
   assert.equal(u.pathname, "/games/set"); assert.equal(u.searchParams.get("style"), "retro");

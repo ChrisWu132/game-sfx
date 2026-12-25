@@ -52,7 +52,22 @@ const file = (origin, id) => ({ url: `${origin}/sounds/${id}.mp3`, seconds: byId
 // npm package game-sound-effects, see sfx.js
 const tag = (list) => `<script src="https://cdn.jsdelivr.net/npm/game-sound-effects@0.2/sfx.js" data-sounds="${list.map(([n, ids]) => `${n}=${ids.join(",")}`).join(" ")}"></script>`;
 
-export function getGameSounds({ events: want, style = "casual" }, origin) {
+// What the free library cannot do and the paid pack can. Said only when the request names it: another file format, or a loop.
+// The free way comes first. Not on games.anvolworks.com: that address is for ChatGPT, whose rules allow no prices or payment links.
+const LOOPS = "rain wind water_flow ocean_wave campfire forest crickets crowd helicopter siren cooking airplane".split(" "); // the pack's list, game-pack/build.py
+const PACK = "https://anvolworks.com/games/?from=mcp#pack";
+function limitNote(sounds, format, origin) {
+  const loops = [...new Set(sounds.filter((s) => /\bloop(s|ed|ing|able)?\b|\bseamless|循环/i.test(s.event)).map((s) => s.save_as.replace(".mp3", "")).filter((e) => LOOPS.includes(e)))].map(norm);
+  const other = format !== "mp3" && sounds.length > 0, F = format.toUpperCase(), have = sounds.filter((s) => !s.url.includes("/freesound/")).length; // the pack is older than the Freesound recordings
+  const paid = [other && have && `${have} of the ${sounds.length} sounds above as ${F}, made from the original recordings`, loops.length && `seamless loops for ${loops.join(", ")}`].filter(Boolean);
+  return [
+    other && `${F} was asked for, and this library is MP3 only. ffmpeg converts the files for free: ffmpeg -i ${sounds[0].save_as} ${sounds[0].save_as.replace("mp3", format)}`,
+    loops.length && `A loop was asked for (${loops.join(", ")}). The files above are not cut to loop, so the repeat can be heard. A free editor such as Audacity can blend the end into the start`,
+    paid.length && !origin.includes("//games.") && `The paid Game Sounds Pack has ${paid.join(", and ")}. It costs $19 once: ${PACK}`,
+  ].filter(Boolean).join(". ");
+}
+
+export function getGameSounds({ events: want, style = "casual", format = "mp3" }, origin) {
   const sounds = [], missing = [];
   for (const asked of want) {
     const event = matchEvent(asked);
@@ -71,11 +86,12 @@ export function getGameSounds({ events: want, style = "casual" }, origin) {
       ...(t.length > 1 && { alternates: t.slice(1, 5).map((id) => file(origin, id).url) }),
     });
   }
+  const limit = limitNote(sounds, format, origin);
   const uniq = [...new Map(sounds.map((s) => [s.save_as, s])).values()];
   return {
     style,
     ...(sounds.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}`, what: "For the user: share this link with them. On the page they can hear every sound in this set, swap any of them for another take, and download them all as one zip." } }),
-    sounds, missing, license: LICENSE,
+    sounds, missing, ...(limit && { limit_note: limit }), license: LICENSE,
     ...(uniq.length && { in_claude_or_one_file: {
       why: "Claude chats and artifacts block links to other sites, so the links and the download command do not work there. They do allow npm files. Use this one line instead; nothing to download:",
       step_1: `Put this line in the HTML before the game script: ${tag(uniq.map((s) => [s.save_as.replace(".mp3", ""), [s.url, ...(s.seconds <= 2 ? s.alternates || [] : [])].slice(0, 3).map((u) => u.split("/sounds/")[1].replace(".mp3", ""))]))}`,
@@ -117,6 +133,7 @@ export const TOOLS = [
       properties: {
         events: { type: "array", minItems: 1, maxItems: 40, items: { type: "string", maxLength: 80 }, description: `What happens in the game, e.g. ["jump","coin","hit","game over"]. Known events: ${Object.keys(events).join(", ")}. Plain words work too.` },
         style: { type: "string", enum: Object.keys(styles), default: "casual", description: Object.entries(styles).map(([k, v]) => `${k}: ${v}`).join(". ") },
+        format: { type: "string", enum: ["mp3", "wav", "ogg"], default: "mp3", description: "File format the user asked for. The library is MP3 only, which Godot, Unity, Phaser and browsers play. For wav or ogg you still get the MP3 links, and a note says how to get the other format." },
       },
     },
     annotations: { title: "Get game sound effects", ...RO },
@@ -136,7 +153,7 @@ export const TOOLS = [
 ];
 
 // Our own tests (?us=1): the links in the answer carry the mark too, so files fetched from them are not counted as strangers.
-const marked = (out) => JSON.parse(JSON.stringify(out).replace(/(curl -fsSo \S+ )(\S+?\.mp3)/g, "$1'$2?us=1'").replace(/(\/sounds\/[^"\s]+\.mp3)"/g, '$1?us=1"').replace("/set?style=", "/set?us=1&style="));
+const marked = (out) => JSON.parse(JSON.stringify(out).replace(/(curl -fsSo \S+ )(\S+?\.mp3)/g, "$1'$2?us=1'").replace(/(\/sounds\/[^"\s]+\.mp3)"/g, '$1?us=1"').replace("/set?style=", "/set?us=1&style=").replace("/?from=mcp", "/?us=1&from=mcp"));
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 export function handle(msg, origin, us) {
@@ -159,6 +176,7 @@ export function handle(msg, origin, us) {
     if (params.name === "get_game_sounds") {
       if (!Array.isArray(a.events) || !a.events.length || a.events.length > 40 || a.events.some((e) => typeof e !== "string" || e.length > 80)) return bad('events must be a list of 1 to 40 short strings, e.g. ["jump","coin"].');
       if (a.style !== undefined && !styles[a.style]) return bad(`style must be one of: ${Object.keys(styles).join(", ")}.`);
+      if (a.format !== undefined && !["mp3", "wav", "ogg"].includes(a.format)) return bad("format must be one of: mp3, wav, ogg.");
       out = getGameSounds(a, origin);
       // The only thing logged: which events people ask for and what we lack.
       console.log(JSON.stringify({ tool: "get_game_sounds", style: out.style, events: a.events, missing: out.missing }));

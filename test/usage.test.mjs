@@ -21,6 +21,11 @@ test("our own tests are kept apart, errors and connections are named", () => {
   assert.deepEqual(rows(req(), "s", { method: "tools/list" }, { result: {} }, NOW), []);
 });
 
+test("an answer that names something paid is counted", () => {
+  const said = (text) => rows(req(), "s", call, { result: { content: [{ type: "text", text }] } }, NOW).map((r) => r[4]);
+  assert.ok(said('{"limit_note":"$19 once: https://x.test/?us=1&from=mcp#pack"}').includes("offer"));
+  assert.ok(!said("{}").includes("offer"));
+});
 test("a directory user is named by app", () => {
   const r = new Request("https://x.test/mcp", { headers: { "user-agent": "Claude-User", "x-anthropic-client": "Cowork" } });
   assert.equal(rows(r, "s", call, { result: {} }, NOW)[0][3], "claude-user:cowork");
