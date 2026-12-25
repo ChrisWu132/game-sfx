@@ -1,7 +1,7 @@
 // MCP server (streamable HTTP, stateless) + static files. No dependencies.
 import index from "../public/index.json";
 import { events, styles } from "../events.json";
-import { count, fetched, opened } from "./usage.js";
+import { count, fetched, opened, page as told } from "./usage.js";
 
 const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Sources: Kenney (kenney.nl), OpenGameArt and Freesound authors.";
 const ids = index.map((s) => s.id);
@@ -196,7 +196,7 @@ export default {
       const page = await env.ASSETS.fetch(new Request(url, req));
       if (/^\/set(\.html)?$/.test(url.pathname) || url.searchParams.has("zip")) opened(env, ctx, req, "game-sound-effects", url.searchParams.has("zip") ? "page:zip" : "page:set");
       if (url.pathname.endsWith(".mp3")) fetched(env, ctx, req, "game-sound-effects", page);
-      return page;
+      return told(page, req, env);
     }
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (req.method !== "POST") return new Response("Use POST (MCP streamable HTTP).", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });

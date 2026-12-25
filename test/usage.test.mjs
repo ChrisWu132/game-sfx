@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetched, rows } from "../src/usage.js";
+import { fetched, mine, rows } from "../src/usage.js";
 
 const req = (q = "") => new Request("https://x.test/mcp" + q, { headers: { "user-agent": "claude-code/2.1 (cli)" } });
 const NOW = Date.parse("2026-12-22T19:37:02Z");
@@ -30,4 +30,10 @@ test("a fetched file counts unless our own page asked for it", () => {
   const get = (headers) => fetched(env, ctx, new Request("https://x.test/sounds/a.mp3", { headers }), "s", new Response("x"), NOW);
   get({ "user-agent": "curl/8" }); get({ "user-agent": "Mozilla/5.0", referer: "https://anvolworks.com/games/" });
   assert.deepEqual(saved, [["2026-12-22", "s", 0, "curl", "file"]]);
+});
+test("our own address counts as us, and nobody else's does", () => {
+  const env = { OUR_ADDRESS: "192.0.2.7 2001:db8:1:2:aaaa::1" }, from = (ip, e = env) => mine(new Request("https://x.test/", { headers: ip ? { "cf-connecting-ip": ip } : {} }), e);
+  assert.deepEqual(["192.0.2.7", "2001:db8:1:2::9", "2001:db8:1:2:3:4:5:6"].map((ip) => from(ip)), [1, 1, 1]);
+  assert.deepEqual(["192.0.2.70", "2001:db8:1:3::9", "2001:db8::1:2:0:9", ""].map((ip) => from(ip)), [0, 0, 0, 0]);
+  assert.equal(from("192.0.2.7", {}), 0);
 });
