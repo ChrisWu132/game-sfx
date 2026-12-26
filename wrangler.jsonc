@@ -7,8 +7,11 @@
     { "pattern": "games.anvolworks.com", "custom_domain": true }
   ],
   "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
   // Invocation logs hold the visitor's IP address. Our own messages and errors are still logged.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  // The full library. FULL_KEY (secret) signs its links and the buyers' codes; without it the tool works as if there were no full library.
+  "r2_buckets": [{ "binding": "FULL", "bucket_name": "game-sounds-pack" }],
   "d1_databases": [{ "binding": "USAGE", "database_name": "tool-usage", "database_id": "10d5d232-0b42-4683-8913-3712e9c7bf19" }]
 }

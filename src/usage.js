@@ -14,10 +14,10 @@ export function rows(req, server, msg, res, now = Date.now(), env) {
   if (msg.method === "initialize") return [row(msg.params?.clientInfo?.name || agent, "connect")];
   if (msg.method !== "tools/call" || !res?.result) return [];
   if (res.result.isError) return [row(agent, "error")];
-  const missing = res.result.structuredContent?.missing || [];
+  const missing = res.result.structuredContent?.missing || [], full = res.result.structuredContent?.from_full_library || [], more = res.result.structuredContent?.in_full_library_not_free || [];
   const offer = /[?&]from=mcp/.test(res.result.content?.[0]?.text) ? [row(agent, "offer")] : []; // the answer named something paid
   const slot = new Date(now).toISOString().slice(11, 15) + "0"; // ten-minute slot, so calls for one game count as one visit
-  return [row(agent, `call:${msg.params.name}`), row(agent, `slot:${slot}`), ...offer, ...missing.slice(0, 20).map((m) => row(agent, `missing:${short(m.asked ?? m, 40)}`))];
+  return [row(agent, `call:${msg.params.name}`), row(agent, `slot:${slot}`), ...offer, ...full.map(() => row(agent, "full:given")), ...more.map((m) => row(agent, `full:locked:${short(m.event, 40)}`)), ...missing.slice(0, 20).map((m) => row(agent, `missing:${short(m.asked ?? m, 40)}`))];
 }
 
 const day = (now) => new Date(now).toISOString().slice(0, 10);

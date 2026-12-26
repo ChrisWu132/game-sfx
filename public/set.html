@@ -25,6 +25,7 @@
 <p class="soft" id="status" role="status" style="margin-top:16px">Loading the set</p>
 <ul class="list" id="list"></ul>
 <div class="tell" id="tell" hidden><h3>Give your changes to your agent</h3><div class="code"><pre id="msg"></pre><button type="button" id="copy">Copy</button></div></div>
+<section id="locked" hidden style="padding:48px 0 0"><h2>In the full library</h2><p class="soft" id="why" style="margin-top:12px"></p><ul class="list" id="more"></ul><p style="margin-top:24px"><a class="btn" id="full" href="/games/?set=1#pack">Get the full library, $19 once</a></p></section>
 <p class="soft" id="offer" style="margin-top:32px">Need loops that never stop, even loudness and a player for Godot or the web? <a id="pack" href="/games/?set=1#pack">Get the Game Sounds Pack, $19 once</a>. If it does not work in your game, write to <a href="mailto:chris@anvol.dev">chris@anvol.dev</a> within 14 days for your money back. No Unity player yet.</p>
 <p class="soft" id="missing" style="margin-top:32px" hidden></p>
 <p class="small" style="margin-top:32px">Every sound here is CC0: free for commercial games, no credit needed.</p>
@@ -34,9 +35,9 @@
 <script src="/games/hear.js"></script>
 <script>
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search), label = (s) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
-if (q.has("us")) $("#pack").href = "/games/?set=1&us=1#pack";
+if (q.has("us")) $("#pack").href = $("#full").href = "/games/?set=1&us=1#pack";
 const want = [...new Set((q.get("want") || "jump,coin,hit,game over").split(",").map((s) => s.trim().slice(0, 80)).filter(Boolean))].slice(0, 40);
-const path = (u) => new URL(u).pathname, id = (u) => path(u).split("/sounds/")[1].replace(".mp3", "");
+const path = (u) => new URL(u).pathname, id = (u) => path(u).split(/\/sounds\/|\/full\//)[1].replace(".mp3", "");
 const us = q.has("us") ? "&us=1" : "";
 let style = q.get("style") || "casual", waves = {}, set = [], first = "", queue = [], turn = 0;
 const player = new Audio();
@@ -55,10 +56,12 @@ function row(s) {
   btn.onclick = () => { queue = []; play(s); }; swap.onclick = () => { queue = []; s.n = (s.n + 1) % s.takes.length; draw(); play(s); changes(); }; draw(); return li;
 }
 async function show() {
-  const mine = ++turn, r = (await rpc("tools/call", { name: "get_game_sounds", arguments: { events: want, style } })).structuredContent; if (mine !== turn) return;
+  const mine = ++turn, r = (await rpc("tools/call", { name: "get_game_sounds", arguments: { events: want, style, ...(q.get("unlock") && { unlock: q.get("unlock") }) } })).structuredContent; if (mine !== turn) return;
   player.pause(); queue = []; const used = {};
-  set = r.sounds.map((s) => { const base = s.save_as.replace(".mp3", ""), k = used[base] = (used[base] || 0) + 1; return { ...s, n: 0, takes: [s.url, ...(s.alternates || [])].map((u) => us ? u : u.replace("?us=1", "")), file: base + (k > 1 ? "-" + k : "") + ".mp3" }; });
+  set = [...r.sounds, ...(r.from_full_library || []).map((s) => ({ ...s, note: `Real recording: ${s.recording}` }))].map((s) => { const base = s.save_as.replace(".mp3", ""), k = used[base] = (used[base] || 0) + 1; return { ...s, n: 0, takes: [s.url, ...(s.alternates || [])].map((u) => us ? u : u.replace("?us=1", "")), file: base + (k > 1 ? "-" + k : "") + ".mp3" }; });
   $("#list").replaceChildren(...set.map(row)); $("#status").textContent = `${set.length} sound${set.length === 1 ? "" : "s"} in the ${style === "scifi" ? "sci-fi" : style} style`; $("#zip").disabled = $("#all").disabled = !set.length;
+  const more = r.in_full_library_not_free || []; $("#locked").hidden = !more.length; $("#why").textContent = `Three of your sounds came from the full library for free. It has these too. Listen to a rough copy here; after you buy, your agent gets the clean files, for this game and the next ones.`;
+  $("#more").replaceChildren(...more.map((s) => { const x = { ...s, n: 0, takes: [s.listen], note: `Real recording: ${s.recording}` }; return row(x); }));
   $("#missing").hidden = !r.missing.length; $("#missing").textContent = "Not in the library yet: " + r.missing.join(", ") + ". We add what people ask for.";
   document.querySelectorAll("#styles button").forEach((b) => b.setAttribute("aria-pressed", b.value === style)); q.set("style", style); q.set("want", want.join(",")); history.replaceState(null, "", "?" + q); changes();
 }
@@ -74,9 +77,9 @@ function zip(files) {
 }
 $("#zip").onclick = async (e) => {
   const b = e.currentTarget; b.disabled = true; b.textContent = "Packing";
-  try { const files = await Promise.all(set.map(async (s, i) => { const r = await fetch(path(s.takes[s.n]) + (i ? "" : "?zip" + us)); /* one mark per download */ if (!r.ok) throw 0; return [s.file, new Uint8Array(await r.arrayBuffer())]; }));
+  const lost = []; try { const files = (await Promise.all(set.map(async (s, i) => { const r = await fetch(path(s.takes[s.n]) + (i ? "" : "?zip" + us)); /* one mark per download */ if (!r.ok) { if (s.recording) return lost.push(s.event), null; throw 0; } return [s.file, new Uint8Array(await r.arrayBuffer())]; }))).filter(Boolean);
     files.push(["LICENSE.txt", new TextEncoder().encode("CC0 1.0 (public domain). Free for commercial games, no credit required.\nSounds by Kenney (kenney.nl), OpenGameArt and Freesound authors, trimmed and leveled by Anvol, Inc.\n")]);
-    const a = document.createElement("a"); a.href = URL.createObjectURL(zip(files)); a.download = "game-sounds.zip"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); b.textContent = "Download all (.zip)"; $("#offer").style.marginTop = "16px"; $(".bar").after($("#offer"));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(zip(files)); a.download = "game-sounds.zip"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); b.textContent = "Download all (.zip)"; if (lost.length) $("#status").textContent = `Not in the zip, try again later: ${lost.join(", ")}`; $("#offer").style.marginTop = "16px"; $(".bar").after($("#offer"));
   } catch { b.textContent = "Failed, try again"; } b.disabled = false; };
 $("#all").onclick = () => { queue = [...set]; play(queue.shift()); };
 $("#copy").onclick = async (e) => { const b = e.currentTarget; await navigator.clipboard.writeText($("#msg").textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); };
