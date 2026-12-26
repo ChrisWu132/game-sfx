@@ -1,5 +1,7 @@
 # Game Sound Effects
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chriswu132-game-sfx-f36530d7/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chriswu132-game-sfx-f36530d7)
+
 997 real sound effects your coding agent can fetch by itself: jump, coin, hit, game over, win, explosion, gunshot, footsteps, doors, rain, thunder, water, animals, bells, car horns, UI clicks.
 
 Tell the agent what happens in your game and pick a style. It gets a sound for each event we have, already trimmed and leveled, with direct MP3 links and a command that downloads them all. CC0: free for commercial games, no credit required.
