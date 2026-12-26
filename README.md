@@ -52,7 +52,7 @@ The MP3 files are also in the package: `npm i game-sound-effects`, then `node_mo
 
 ## Tools
 
-- `get_game_sounds(events, style, format)`: all your events in one call, as MP3 links. When a style has no version of a sound, or we only have something close, a `note` says so. Anything the library lacks comes back in `missing`. If you ask for WAV, OGG or a loop, `limit_note` says how to make one from the MP3 for free, and what the paid pack has.
+- `get_game_sounds(events, style, format, unlock)`: all your events in one call, as MP3 links. When a style has no version of a sound, or we only have something close, a `note` says so. Anything the library lacks comes back in `missing`. If you ask for WAV, OGG or a loop, `limit_note` says how to make one from the MP3 for free, and what the paid pack has. Things the free library lacks come from the full library, 627 kinds of real recordings (CC0): three per game are free (`from_full_library`), the rest are named with a rough copy to listen to. [$19 once](https://anvolworks.com/games/#pack) gives a code for `unlock` that opens all of them. Their MP3s are not in this repository; `full.json` lists every one with its Freesound id.
 - `search_sounds(query)`: find one specific sound.
 
 The server logs which sounds were asked for and which were missing, so we know what to add.
