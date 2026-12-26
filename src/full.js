@@ -7,7 +7,7 @@ export const FREE = 3, PRICE = "$19 once", BUY = "https://anvolworks.com/games/?
 export { codeFor, paid };
 export const size = Object.keys(full).length;
 // The listen page of a buyer's set opens the same sounds as the answer did, without the buyer's code in the address.
-export const passFor = (key, want) => `SET-${sign(key, "set:" + [...new Set(want.map((w) => w.replace(/,/g, " ").trim().toLowerCase()))].join(","))}`;
+export const passFor = (key, want) => `SET-${sign(key, "set:" + [...new Set(want.map((w) => w.replace(/,/g, " ").trim().toLowerCase()).filter(Boolean))].join(","))}`;
 export const link = (key, origin, id) => `${origin}/full/${id}-${sign(key, "file:" + id)}.mp3`;
 // "/full/123-<signature>.mp3" is a file someone was given; "/full/p/123.mp3" is the rough copy anyone can listen to.
 export function fileFor(key, path) {
@@ -25,8 +25,8 @@ for (const e of all) for (const w of e.ws) seen[w] = (seen[w] || 0) + 1;
 
 // exact: every word of the request is in the event's name, or the other way round. Otherwise one unusual word in common is enough, and the answer names the recording.
 export function findFull(text, exact = false) {
-  const ws = cut(text); let best = null, top = 0;
-  if (!ws.length) return null;
+  const ws = cut(text), named = String(text).toLowerCase().trim(); let best = Object.hasOwn(full, named) ? named : null, top = best ? Infinity : 0;
+  if (!ws.length && !best) return null;
   for (const e of all) {
     const both = e.ws.filter((w) => ws.includes(w)), whole = both.length && (both.length === e.ws.length || (both.length === ws.length && !both.every((w) => WEAK.has(w))));
     if (!both.length || (!whole && (exact || !both.some((w) => w.length > 3 && !WEAK.has(w) && seen[w] <= 3)))) continue;

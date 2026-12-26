@@ -45,3 +45,14 @@ test("a broken store gives a 404 for that file, and the ChatGPT address has no p
   assert.equal((await w.fetch(new Request(link(K, "https://anvolworks.com/games", 5)), env, { waitUntil() {} })).status, 404);
   for (const p of ["/", "/games/", "/set?want=a", "/games/set?want=a"]) assert.match((await w.fetch(new Request("https://games.anvolworks.com" + p), env, {})).headers.get("location"), /^https:\/\/anvolworks\.com\/games\/(set\?want=a)?$/, p);
 });
+test("a buyer can claim every recording in the real library by its name", async () => {
+  const real = Object.keys(JSON.parse((await import("node:fs")).readFileSync(new URL("../full.json", import.meta.url), "utf8"))), { execFileSync } = await import("node:child_process");
+  const run = `import { registerHooks } from "node:module"; registerHooks({ resolve: (s, c, n) => s.endsWith(".json") ? { ...n(s, { ...c, importAttributes: { type: "json" } }), importAttributes: { type: "json" } } : n(s, c) });
+    const { getGameSounds } = await import(${JSON.stringify(new URL("../src/worker.js", import.meta.url).href)}), { codeFor } = await import(${JSON.stringify(new URL("../src/code.js", import.meta.url).href)});
+    for (const e of ${JSON.stringify(real)}) if (getGameSounds({ events: [e], unlock: codeFor("k", "s") }, "https://x", "k").from_full_library?.[0].save_as !== e.replace(/ /g, "_") + ".mp3") console.log(e);`;
+  assert.equal(String(execFileSync(process.execPath, ["--input-type=module", "-e", run])), "");
+});
+test("asking twice is not a missing sound, and a blank does not close the listen page", () => {
+  const r = ask({ events: ["receipt printer", "receipt printer"] }); assert.equal(r.from_full_library.length, 1); assert.equal(r.missing.length, 0);
+  const code = codeFor(K, "cs_live_abc"), pass = new URL(ask({ events: [...FIVE, " "], unlock: code }).listen.url).searchParams.get("unlock"); assert.equal(ask({ events: FIVE, unlock: pass }).from_full_library.length, 5);
+});

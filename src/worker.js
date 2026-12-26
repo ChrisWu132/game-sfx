@@ -75,21 +75,23 @@ export function getGameSounds({ events: want, style = "casual", format = "mp3", 
   // What the free library lacks or only has something close to: a real recording from the full library. The first three are free.
   const fill = (asked, exact) => {
     const f = key && findFull(asked, exact); if (!f) return false;
-    const [one, ...more] = f.takes, same = [...given, ...locked].some((g) => g.save_as === `${f.name.replace(/ /g, "_")}.mp3`);
+    const [one, ...more] = f.takes, same = (list) => list.some((g) => g.save_as === `${f.name.replace(/ /g, "_")}.mp3`);
     const s = { event: asked, save_as: `${f.name.replace(/ /g, "_")}.mp3`, seconds: one.seconds, recording: one.title };
-    if (same) return false;
+    if (same(given)) return true;
+    if (same(locked)) return "locked";
     if (open || given.length < FREE) { given.push({ ...s, url: link(key, origin, one.id), ...(more.length && { alternates: more.map((t) => link(key, origin, t.id)) }) }); return true; }
     if (shop) locked.push({ ...s, listen: `${origin}/full/p/${one.id}.mp3` });
-    return false;
+    return shop && "locked";
   };
   for (const asked of want) {
+    if (open && key && findFull(asked, true)?.name === norm(asked) && fill(asked, true)) continue; // a buyer who names a recording gets that one
     const event = matchEvent(asked);
     const set = event && every[event];
     const laser = event === "shoot" && style === "realistic" && /laser|激光/i.test(asked); // the realistic one is a gunshot
     const used = set && (set[style] && !laser ? style : Object.keys(styles).find((s) => set[s]));
-    if (!used) { const n = locked.length; if (!fill(asked) && locked.length === n) missing.push(asked); continue; }
+    if (!used) { if (!fill(asked)) missing.push(asked); continue; }
     const t = takes(set[used]), extra = uncovered(asked, event);
-    if ((extra.length || (set.closest && used === "realistic")) && fill(asked, true)) continue;
+    if ((extra.length || (set.closest && used === "realistic")) && fill(asked, true) === true) continue;
     const notes = [
       used !== style && `No ${style} version exists; this one is ${used}.`,
       set.closest && used === "realistic" ? `Closest we have, not a recording of exactly this: ${set.closest}.` : extra.length && `Closest match: our "${norm(event)}" sound. Nothing here is made for "${extra.join(" ")}".`,
