@@ -191,10 +191,11 @@ writeFileSync("public/sounds-list.html", `<!doctype html>
 <h2>Get the sounds for your game in one go</h2>
 <p>Connect the free server and tell your coding agent what happens in your game. It fetches the sounds in the style you pick. When that style has no version of a sound, it uses another style and says so.</p>
 ${pre(`claude mcp add --transport http game-sfx ${HOST}/mcp\ncodex mcp add game-sfx --url ${HOST}/mcp`)}
+<p>When your web game is done, <a href="/game-link">get a link your friends can play</a>. It is free for 7 days, and they join the top 10 board without an account.</p>
 ${rows.map(([n, r]) => `<h2 id="${slug(n)}">${ABOUT[n][0]}</h2>
 <p>${ABOUT[n][1]}</p>
 <div class="takes">${r.map((t) => `<div><button data-src="/games/sounds/${t.id}.mp3">${cap(t.s)} ${t.i}</button><a href="/games/sounds/${t.id}.mp3" download="${t.s}-${n}-${t.i}.mp3" aria-label="Download ${t.s} ${ABOUT[n][0].toLowerCase()} ${t.i}">MP3</a><small>${t.seconds} s</small></div>`).join("")}</div>`).join("\n")}
-<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 25, 2026. <a href="/games/privacy">Privacy</a> · <a href="mailto:chris@anvol.dev">chris@anvol.dev</a></footer>
+<footer>Not affiliated with Kenney or OpenGameArt. Sorted by Anvol, Inc., December 28, 2026. <a href="/games/privacy">Privacy</a> · <a href="mailto:chris@anvol.dev">chris@anvol.dev</a></footer>
 </main>
 <script>
 const player = new Audio(); let on;
