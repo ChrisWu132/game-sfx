@@ -247,6 +247,7 @@ export default {
     if (url.pathname !== "/mcp") {
       const page = await env.ASSETS.fetch(new Request(url, req));
       if (/^\/set(\.html)?$/.test(url.pathname) && !url.searchParams.has("zip")) opened(env, ctx, req, "game-sound-effects", "page:set");
+      if (req.method === "GET" && url.pathname === "/" && url.searchParams.get("from") === "mcp") opened(env, ctx, req, "game-sound-effects", "page:pack"); // came from the paid link in a tool's answer
       if (url.pathname.endsWith(".mp3")) fetched(env, ctx, req, "game-sound-effects", page);
       return told(page, req, env);
     }
