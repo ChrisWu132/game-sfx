@@ -118,7 +118,7 @@ async function pay(req, env, count, url) {
   if (!a) return page("This link does not work", "<p>Ask your AI for the sounds again, and it gets a new one.</p>", { status: 404 });
   if (a.paid) return page("Paid. There is no limit now", "<p>Go back to your AI and tell it:</p><p><b>I paid. Get the rest of the sounds.</b></p>");
   const ours = a.ours || mine(req, env); if (req.method === "GET") count("quota:pay", ours);
-  return page(`All the recordings, ${PRICE}`, `<p>No more counting: every real recording in the full library, for all your games. The Game Sounds Pack is included. No subscription.</p><p><a class="btn" href="${esc(env.PAY_URL)}?client_reference_id=games-acc-${a.pay}${ours ? "-us" : "-web"}">Pay ${PRICE.split(" ")[0]}</a></p><p class="soft">Stripe takes the payment. When it is done, tell your AI: I paid. Get the rest of the sounds.</p>`);
+  return page(`All the recordings, ${PRICE}`, `<p>No more counting: every real recording in the full library, for all your games. The Game Sounds Pack is included. No subscription.</p><p><b>Only pay if your own AI gave you this link.</b> The payment lifts the limit for the account that AI uses. After paying you also see a code that works in any AI, so keep that page.</p><p><a class="btn" href="${esc(env.PAY_URL)}?client_reference_id=games-acc-${a.pay}${ours ? "-us" : "-web"}">Pay ${PRICE.split(" ")[0]}</a></p><p class="soft">Stripe takes the payment. When it is done, tell your AI: I paid. Get the rest of the sounds.</p>`);
 }
 
 // The browser coming back from Stripe proves nothing; only a message signed by Stripe counts. Stripe may send it twice and in any order, so a refund that comes first still counts.

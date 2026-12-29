@@ -17,7 +17,10 @@ if (what === "up") {
     if (!JSON.parse(wrangler("secret", "list", "--name", name)).some((s) => s.name === "STRIPE_HOOK")) stop("The secret STRIPE_HOOK is missing, so payments would not reach an account. Nothing was done.");
   }
   run("node", ["--test"]);
-  const version = JSON.parse(wrangler("deployments", "list", "--name", name, "--json")).at(-1).versions[0].version_id; writeFileSync(file, JSON.stringify({ version, tools: await tools() })); console.log("online until now:", version);
+  const version = JSON.parse(wrangler("deployments", "list", "--name", name, "--json")).at(-1).versions[0].version_id, was = await tools();
+  if (!/signs in once with their email/.test(was)) writeFileSync(file, JSON.stringify({ version, tools: was })); // a second "up", with a fix, still leads back to before sign-in
+  else if (!existsSync(file)) stop("Sign-in is online already, and before.json, which says what was there before it, is not in this folder. Nothing was done.");
+  console.log("online until now:", version);
   wrangler("d1", "execute", "ACCOUNTS", "--remote", "--yes", "--file", trial ? "../accounts.sql" : "accounts.sql"); wrangler("deploy");
   if (!await until(async () => /signs in once with their email/.test(await tools()) && (await fetch(`${site}/signin?l=x`)).status === 410)) stop(`It does not answer as it should. Take it back: node release.mjs back ${trial || ""}`);
   console.log("Sign-in is online. To take it back: node release.mjs back", trial || "");

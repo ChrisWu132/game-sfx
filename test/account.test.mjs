@@ -89,6 +89,7 @@ test("only money that Stripe signed for lifts the limit; twice is once; a refund
   await hook(done, paid); await hook(done, paid); assert.equal(n(await get(six)), 6); assert.match(await text(go(link[0])), /There is no limit now/); assert.equal(counted()["0 quota:paid"], 1);
   await hook("charge.refunded", { payment_intent: "pi_1", refunded: false }); assert.equal(n(await get(six)), 6, "a part refund"); await hook("charge.refunded", { payment_intent: "pi_1", refunded: true }); assert.equal(n(await get(six)), 3);
   await hook("charge.refunded", { payment_intent: "pi_2", refunded: true }); await hook(done, { ...paid, payment_intent: "pi_2" }); assert.equal(n(await get(six)), 3); await hook(done, { ...paid, payment_intent: "pi_3" }); assert.equal(n(await get(six)), 6);
+  await hook("charge.dispute.funds_withdrawn", { payment_intent: "pi_3" }); assert.equal(n(await get(six)), 3, "the bank took the money back");
 });
 test("a buyer's old code still opens everything, with or without an account", async () => { assert.equal(n(await get({ events: full.slice(0, 9), unlock: codeFor("k", "cs_live_1") })), 9); });
 test("every step is counted, ours apart, and only as a number", async () => {
