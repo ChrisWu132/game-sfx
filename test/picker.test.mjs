@@ -26,6 +26,6 @@ test("nonsense is refused, known steps are counted", async () => {
 test("the answer tells what the page does, and names no other product of ours", () => {
   const { listen, ...rest } = getGameSounds({ events: ["jump"] }, "https://anvolworks.com/games", K); assert.match(listen.what, /volume of each sound/); assert.doesNotMatch(JSON.stringify([listen, rest]), /friends|game-link/);
 });
-test("the page and the button hand over the same message", () => {
-  const text = (f) => /ONLINE = `([^`]*)`/.exec(readFileSync(new URL("../public/" + f, import.meta.url), "utf8"))[1]; assert.equal(text("set.html"), text("picker.js"));
+test("the page and the button hand over the same message, apart from where it was copied", () => {
+  const text = (f) => /ONLINE = `([^`]*)`/.exec(readFileSync(new URL("../public/" + f, import.meta.url), "utf8"))[1]; assert.equal(text("set.html").replaceAll("?from=set'", "?from=picker'"), text("picker.js")); assert.equal(text("set.html").split("?from=set'").length, 3);
 });
