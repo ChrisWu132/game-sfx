@@ -18,7 +18,7 @@ Codex:
 codex mcp add game-sfx --url https://anvolworks.com/games/mcp
 ```
 
-Any client that speaks MCP over HTTP works. No account, no key.
+Any client that speaks MCP over HTTP works. You need no account to start: every common sound and the first three real recordings in each answer come without one.
 
 Then ask: *"Add sound effects to my game: jump, coin, hit and game over."*
 
@@ -66,7 +66,7 @@ The MP3 files are also in the package: `npm i game-sound-effects`, then `node_mo
 
 ## Tools
 
-- `get_game_sounds(events, style, format, unlock)`: all your events in one call, as MP3 links. When a style has no version of a sound, or we only have something close, a `note` says so. Anything the library lacks comes back in `missing`. If you ask for WAV, OGG or a loop, `limit_note` says how to make one from the MP3 for free, and what the paid pack has. Things the free library lacks come from the full library, 627 kinds of real recordings (CC0): three per game are free (`from_full_library`), the rest are named with a rough copy to listen to. [$19 once](https://anvolworks.com/games/#pack) gives a code for `unlock` that opens all of them. Their MP3s are not in this repository; `full.json` lists every one with its Freesound id.
+- `get_game_sounds(events, style, format, account, unlock)`: all your events in one call, as MP3 links. When a style has no version of a sound, or we only have something close, a `note` says so. Anything the library lacks comes back in `missing`. If you ask for WAV, OGG or a loop, `limit_note` says how to make one from the MP3 for free, and what the paid pack has. Things the free library lacks come from the full library, 627 kinds of real recordings (CC0): the first three in each answer are free for anyone (`from_full_library`). For more, the answer has a link (`sign_in`) where you sign in with your email, and you get 30 every 30 days, free. [$19 once](https://anvolworks.com/games/#pack) takes the limit away. Their MP3s are not in this repository; `full.json` lists every one with its Freesound id.
 - `search_sounds(query)`: find one specific sound.
 
 The server logs which sounds were asked for and which were missing, so we know what to add.

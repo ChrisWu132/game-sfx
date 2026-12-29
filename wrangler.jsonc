@@ -13,5 +13,8 @@
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   // The full library. FULL_KEY (secret) signs its links and the buyers' codes; without it the tool works as if there were no full library.
   "r2_buckets": [{ "binding": "FULL", "bucket_name": "game-sounds-pack" }],
-  "d1_databases": [{ "binding": "USAGE", "database_name": "tool-usage", "database_id": "10d5d232-0b42-4683-8913-3712e9c7bf19" }]
+  "d1_databases": [{ "binding": "USAGE", "database_name": "tool-usage", "database_id": "10d5d232-0b42-4683-8913-3712e9c7bf19" }, { "binding": "ACCOUNTS", "database_name": "game-sfx-accounts", "database_id": "2ad7c25d-d988-472f-80a3-68ad139b2dd4" }],
+  // Signing in (src/account.js) is off as long as there is no database bound under the name ACCOUNTS. Its secret STRIPE_HOOK is the signing secret of the Stripe webhook for /games/stripe.
+  "services": [{ "binding": "MAIL", "service": "kits" }], // sends the letter with the code
+  "vars": { "SITE": "https://anvolworks.com/games", "PAY_URL": "https://buy.stripe.com/9B6fZ9eKD8W6h2S9WQbZe07", "PAY_LINK": "plink_1UqATw1304o8GpScajVK49KC", "PAY_LIVE": "true" }
 }

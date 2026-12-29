@@ -1,12 +1,13 @@
 // Daily counts, one row per day, program and tool. No IP address, no request text except names of things we lack.
 // Is this one of us? Either ?us=1, or the address is ours. Ours is in the secret OUR_ADDRESS (numbers.mjs in our private repo keeps it up to date).
 // The visitor's address is only compared, never kept. IPv6: the first half is the home network, the rest changes by itself.
-const net = (ip) => { const [a, b] = ip.split("::").map((s) => s.split(":").filter(Boolean)); return (b ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a).slice(0, 4).join(":"); };
+export const net = (ip) => { const [a, b] = ip.split("::").map((s) => s.split(":").filter(Boolean)); return (b ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a).slice(0, 4).join(":"); };
 export const mine = (req, env) => +(new URL(req.url).searchParams.has("us") || (env?.OUR_ADDRESS || "").split(" ").filter(Boolean).map(net).includes(net(req.headers.get("cf-connecting-ip") || "none")));
 const ADD = "INSERT INTO usage (day, server, ours, client, what, n) VALUES (?1, ?2, ?3, ?4, ?5, 1) ON CONFLICT DO UPDATE SET n = n + 1";
-const short = (s, len) => String(s || "unknown").toLowerCase().trim().slice(0, len);
+export const short = (s, len) => String(s || "unknown").toLowerCase().trim().slice(0, len);
 
-export function rows(req, server, msg, res, now = Date.now(), env) {
+// known: the person signed in, and this says whether they are one of us. Only the steps of the free amount use it.
+export function rows(req, server, msg, res, now = Date.now(), env, known = 0) {
   const ours = mine(req, env);
   // Everyone who added the tool from Claude's directory calls as "Claude-User"; the second header says from which app: ClaudeCode, Cowork or ClaudeAI.
   const agent = [(req.headers.get("user-agent") || "").split(/[\/\s]/)[0], req.headers.get("x-anthropic-client")].filter(Boolean).join(":");
@@ -14,17 +15,19 @@ export function rows(req, server, msg, res, now = Date.now(), env) {
   if (msg.method === "initialize") return [row(msg.params?.clientInfo?.name || agent, "connect")];
   if (msg.method !== "tools/call" || !res?.result) return [];
   if (res.result.isError) return [row(agent, "error")];
-  const missing = res.result.structuredContent?.missing || [], full = res.result.structuredContent?.from_full_library || [], more = res.result.structuredContent?.in_full_library_not_free || [];
+  const { missing = [], from_full_library: full = [], in_full_library_not_free: locked, sign_in, free_recordings_used_up: out } = res.result.structuredContent || {}, more = locked || sign_in?.waiting || out?.not_given || [];
   const offer = /[?&]from=mcp/.test(res.result.content?.[0]?.text) ? [row(agent, "offer")] : []; // the answer named something paid
   const slot = new Date(now).toISOString().slice(11, 15) + "0"; // ten-minute slot, so calls for one game count as one visit
-  return [row(agent, `call:${msg.params.name}`), row(agent, `slot:${slot}`), ...offer, ...full.map(() => row(agent, "full:given")), ...more.map((m) => row(agent, `full:locked:${short(m.event, 40)}`)), ...missing.slice(0, 20).map((m) => row(agent, `missing:${short(m.asked ?? m, 40)}`))];
+  // How many recordings from the full library this request needed, and the steps of the free amount (account.js counts the rest).
+  const steps = [...(msg.params.name === "get_game_sounds" ? [`rare:${full.length + more.length}`] : []), ...(sign_in ? ["quota:fourth", "quota:link"] : locked ? ["quota:fourth"] : []), ...(out ? ["quota:out", "quota:offer"] : [])];
+  return [...steps.map((what) => { const r = row(agent, what); if (known && what.startsWith("quota:")) r[2] = 1; return r; }), row(agent, `call:${msg.params.name}`), row(agent, `slot:${slot}`), ...offer, ...full.map(() => row(agent, "full:given")), ...more.map((m) => row(agent, `full:locked:${short(m.event, 40)}`)), ...missing.slice(0, 20).map((m) => row(agent, `missing:${short(m.asked ?? m, 40)}`))];
 }
 
 const day = (now) => new Date(now).toISOString().slice(0, 10);
 const save = (env, ctx, all) => {
   if (env.USAGE && all.length) ctx.waitUntil(env.USAGE.batch(all.map((r) => env.USAGE.prepare(ADD).bind(...r))).catch((e) => console.error(String(e))));
 }
-export const count = (env, ctx, req, server, msg, res) => save(env, ctx, rows(req, server, msg, res, Date.now(), env));
+export const count = (env, ctx, req, server, msg, res, known) => save(env, ctx, rows(req, server, msg, res, Date.now(), env, known));
 
 // A sound file really fetched: the proof that a call was of use. Our own pages (they send a Referer from this site) are left out.
 export function fetched(env, ctx, req, server, res, now = Date.now()) {
@@ -34,7 +37,7 @@ export function fetched(env, ctx, req, server, res, now = Date.now()) {
 }
 
 // A person looked at the page for their set, or downloaded from it.
-export const opened = (env, ctx, req, server, what, now = Date.now()) => save(env, ctx, [[day(now), server, mine(req, env), short((req.headers.get("user-agent") || "").split(/[\/\s]/)[0], 40), what]]);
+export const opened = (env, ctx, req, server, what, now = Date.now(), known = 0) => save(env, ctx, [[day(now), server, known || mine(req, env), short((req.headers.get("user-agent") || "").split(/[\/\s]/)[0], 40), what]]);
 
 // Payment links clicked on our pages say who clicked: "-us" is one of us, "-web" is anyone else. A link with neither was not clicked on a page.
 // x-ours is for numbers.mjs, which checks that our address is still right. No etag, or a browser would keep the page it got on another network.

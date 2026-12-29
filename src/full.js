@@ -1,9 +1,10 @@
 // The full library: real recordings for things the free one lacks. Three per set are free, the rest come with the $19 purchase.
 // full.json: { event: [[recording id, seconds, original title], ...] }, built by the private repo. The files are in R2, not in this repo.
 import { codeFor, paid, sign } from "./code.js";
+import { RULES } from "./rules.js";
 import full from "../full.json";
 
-export const FREE = 3, PRICE = "$19 once", BUY = "https://anvolworks.com/games/?from=mcp#pack";
+export const FREE = RULES.first, PRICE = "$19 once", BUY = "https://anvolworks.com/games/?from=mcp#pack";
 export { codeFor, paid };
 export const size = Object.keys(full).length;
 // The listen page of a buyer's set opens the same sounds as the answer did, without the buyer's code in the address.

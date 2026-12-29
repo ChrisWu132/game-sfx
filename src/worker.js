@@ -4,6 +4,7 @@ import lib from "../events.json";
 import { count, fetched, mine, opened, page as told } from "./usage.js";
 import { BUY, FREE, PRICE, fileFor, findFull, link, paid, passFor, size } from "./full.js";
 import { choices, step } from "./picker.js";
+import { NEEDS, on, pages, withAccount } from "./account.js";
 
 const { events, styles } = lib;
 const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Sources: Kenney (kenney.nl), OpenGameArt and Freesound authors.";
@@ -71,8 +72,9 @@ function limitNote(sounds, format, origin) {
   ].filter(Boolean).join(". ");
 }
 
-export function getGameSounds({ events: want, style = "casual", format = "mp3", unlock }, origin, key) {
-  const sounds = [], missing = [], given = [], locked = [], open = paid(key, unlock) || (!!key && unlock === passFor(key, want)), shop = !origin.includes("//games."); // that address is for ChatGPT: no prices or payment links
+// allowed: what a signed-in person gets on top of the first ones, account.js. all: everything; more: the file names of the recordings.
+export function getGameSounds({ events: want, style = "casual", format = "mp3", unlock }, origin, key, allowed = {}) {
+  const sounds = [], missing = [], given = [], locked = [], open = !!allowed.all || paid(key, unlock) || (!!key && unlock === passFor(key, want)), shop = !origin.includes("//games."); // that address is for ChatGPT: no prices or payment links
   // What the free library lacks or only has something close to: a real recording from the full library. The first three are free.
   const fill = (asked, exact) => {
     const f = key && findFull(asked, exact); if (!f) return false;
@@ -80,7 +82,7 @@ export function getGameSounds({ events: want, style = "casual", format = "mp3", 
     const s = { event: asked, save_as: `${f.name.replace(/ /g, "_")}.mp3`, seconds: one.seconds, recording: one.title };
     if (same(given)) return true;
     if (same(locked)) return "locked";
-    if (open || given.length < FREE) { given.push({ ...s, url: link(key, origin, one.id), ...(more.length && { alternates: more.map((t) => link(key, origin, t.id)) }) }); return true; }
+    if (open || given.length < FREE || allowed.more?.has(s.save_as)) { given.push({ ...s, url: link(key, origin, one.id), ...(more.length && { alternates: more.map((t) => link(key, origin, t.id)) }) }); return true; }
     if (shop) locked.push({ ...s, listen: `${origin}/full/p/${one.id}.mp3` });
     return shop && "locked";
   };
@@ -108,7 +110,7 @@ export function getGameSounds({ events: want, style = "casual", format = "mp3", 
   const uniq = [...new Map(sounds.map((s) => [s.save_as, s])).values()];
   return {
     style,
-    ...(got.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}${open ? `&unlock=${passFor(key, want)}` : ""}`, what: "For the user: share this link with them. How loud each sound should be, and whether it fits, can only be judged by ear while playing. On the page they hear every sound in this set, swap any of them for another take, get a button for their web game that sets the volume of each sound while they play, and download them all as one zip." } }),
+    ...(got.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}${open || (allowed.more && !locked.length) ? `&unlock=${passFor(key, want)}` : ""}`, what: "For the user: share this link with them. How loud each sound should be, and whether it fits, can only be judged by ear while playing. On the page they hear every sound in this set, swap any of them for another take, get a button for their web game that sets the volume of each sound while they play, and download them all as one zip." } }),
     sounds,
     ...(given.length && { from_full_library: given, ...(style !== "realistic" && { from_full_library_note: `These are real recordings, not ${style} sounds.` }) }),
     missing,
@@ -178,11 +180,17 @@ export const TOOLS = [
   },
 ];
 
+// The same tools where people can sign in. games.anvolworks.com keeps the list above, word for word.
+const SIGNED = structuredClone(TOOLS);
+SIGNED[0].description = SIGNED[0].description.replace("No account or key.", NEEDS);
+SIGNED[0].inputSchema.properties.account = { type: "string", maxLength: 60, description: "Only if an earlier answer of this tool gave you one under sign_in, and the user says they have signed in." };
+
 // Our own tests (?us=1): the links in the answer carry the mark too, so files fetched from them are not counted as strangers.
 const marked = (out) => JSON.parse(JSON.stringify(out).replace(/(curl -fsSo \S+ )(\S+?\.mp3)/g, "$1'$2?us=1'").replace(/(\/(?:sounds|full)\/[^"\s]+\.mp3)"/g, '$1?us=1"').replace("/set?style=", "/set?us=1&style=").replace("/?from=mcp", "/?us=1&from=mcp"));
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
-export function handle(msg, origin, us, key) {
+// accounts: this address offers signing in. made: the answer for a signed-in person, already put together.
+export function handle(msg, origin, us, key, { accounts, made } = {}) {
   const { id, method, params = {} } = msg;
   if (id === undefined) return null;
   const ok = (result) => ({ jsonrpc: "2.0", id, result });
@@ -191,10 +199,10 @@ export function handle(msg, origin, us, key) {
     protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
     capabilities: { tools: {} },
     serverInfo: { name: "game-sound-effects", title: "Game Sound Effects", version: "0.1.4" },
-    instructions: `Sound effects for games: a library of ${index.length} sounds for web games and for engines such as Godot, Unity and Phaser. Use it when a game needs sounds for the things that happen in it: jumps, coins, hits, footsteps, doors, weapons, explosions, weather, water, animals, cooking, cards, vehicles, menus and UI clicks. get_game_sounds takes up to 40 events in plain words plus one style (retro, realistic, casual or scifi) and returns a named MP3 link for each one it has, in one call, with silence trimmed and loudness evened out. CC0, fine for commercial games. No account or key. If a style has no version of a sound, it returns one from another style and says so. If it only has something close, a note says so; sounds it does not have are listed as missing.`,
+    instructions: `Sound effects for games: a library of ${index.length} sounds for web games and for engines such as Godot, Unity and Phaser. Use it when a game needs sounds for the things that happen in it: jumps, coins, hits, footsteps, doors, weapons, explosions, weather, water, animals, cooking, cards, vehicles, menus and UI clicks. get_game_sounds takes up to 40 events in plain words plus one style (retro, realistic, casual or scifi) and returns a named MP3 link for each one it has, in one call, with silence trimmed and loudness evened out. CC0, fine for commercial games. No account or key. If a style has no version of a sound, it returns one from another style and says so. If it only has something close, a note says so; sounds it does not have are listed as missing.`.replace("No account or key.", accounts ? NEEDS : "$&"),
   });
   if (method === "ping") return ok({});
-  if (method === "tools/list") return ok({ tools: TOOLS });
+  if (method === "tools/list") return ok({ tools: accounts ? SIGNED : TOOLS });
   if (method === "tools/call") {
     const a = params.arguments || {};
     const bad = (text) => ok({ isError: true, content: [{ type: "text", text }] });
@@ -204,9 +212,9 @@ export function handle(msg, origin, us, key) {
       if (a.style !== undefined && !styles[a.style]) return bad(`style must be one of: ${Object.keys(styles).join(", ")}.`);
       if (a.unlock !== undefined && (typeof a.unlock !== "string" || a.unlock.length > 60)) return bad("unlock must be the code the user got after paying.");
       if (a.format !== undefined && !["mp3", "wav", "ogg"].includes(a.format)) return bad("format must be one of: mp3, wav, ogg.");
-      out = getGameSounds(a, origin, key);
+      out = made || getGameSounds(a, origin, key);
       // The only thing logged: which events people ask for and what we lack.
-      console.log(JSON.stringify({ tool: "get_game_sounds", style: out.style, events: a.events, missing: out.missing }));
+      if (!made) console.log(JSON.stringify({ tool: "get_game_sounds", style: out.style, events: a.events, missing: out.missing }));
     } else if (params.name === "search_sounds") {
       if (typeof a.query !== "string" || !a.query.trim() || a.query.length > 100) return bad("query must be one to three keywords.");
       out = searchSounds({ query: a.query, limit: Number.isInteger(a.limit) && a.limit > 0 ? a.limit : 10 }, origin, key);
@@ -254,6 +262,7 @@ export default {
       if (a.unlock === undefined) say("picker:open");
       return Response.json(choices(getGameSounds({ events: want, style }, origin, env.FULL_KEY), origin, env.FULL_KEY, String(a.unlock || "").slice(0, 60), mine(req, env)), { headers: CORS });
     }
+    if (on(env, origin)) { const page = await pages(req, env, ctx, url); if (page) return page; }
     if (url.pathname !== "/mcp") {
       if (req.method === "GET" && url.pathname === "/picker.js") opened(env, ctx, req, "game-sound-effects", "picker:installed");
       const page = await env.ASSETS.fetch(new Request(url, req));
@@ -267,8 +276,12 @@ export default {
     let msg;
     try { msg = await req.json(); } catch { msg = null; }
     if (!msg || typeof msg !== "object" || Array.isArray(msg)) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Send one JSON-RPC message." } }, { status: 400, headers: CORS });
-    const res = handle(msg, origin, url.searchParams.has("us"), env.FULL_KEY);
-    count(env, ctx, req, "game-sound-effects", msg, res);
+    const accounts = on(env, origin), us = url.searchParams.has("us"); let res = handle(msg, origin, us, env.FULL_KEY, { accounts }), known;
+    if (accounts && msg.method === "tools/call" && msg.params.name === "get_game_sounds" && res.result && !res.result.isError) {
+      const did = await withAccount(env, msg.params.arguments, (allowed) => getGameSounds(msg.params.arguments, origin, env.FULL_KEY, allowed));
+      if (did) { res = handle(msg, origin, us, env.FULL_KEY, { accounts, made: did.out }); known = did.known; }
+    }
+    count(env, ctx, req, "game-sound-effects", msg, res, known);
     return res ? Response.json(res, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   },
 };

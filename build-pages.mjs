@@ -214,7 +214,7 @@ writeFileSync("public/llms.txt", `# Game Sound Effects
 
 > ${index.length} free CC0 sound effects for games by Kenney, OpenGameArt and Freesound authors, trimmed and leveled, sorted by what happens in the game and by style.
 
-MCP server (streamable HTTP, no key): ${HOST}/mcp
+MCP server (streamable HTTP, no key; signing in by email is only for more than three real recordings in one answer): ${HOST}/mcp
 Every file with its length: ${HOST}/index.json (files are at ${HOST}/sounds/<id>.mp3)
 
 ## Sounds

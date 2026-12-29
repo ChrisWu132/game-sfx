@@ -2,7 +2,7 @@
 
 > 997 free CC0 sound effects for games by Kenney, OpenGameArt and Freesound authors, trimmed and leveled, sorted by what happens in the game and by style.
 
-MCP server (streamable HTTP, no key): https://anvolworks.com/games/mcp
+MCP server (streamable HTTP, no key; signing in by email is only for more than three real recordings in one answer): https://anvolworks.com/games/mcp
 Every file with its length: https://anvolworks.com/games/index.json (files are at https://anvolworks.com/games/sounds/<id>.mp3)
 
 ## Sounds
