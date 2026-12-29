@@ -22,6 +22,20 @@ Any client that speaks MCP over HTTP works. No account, no key.
 
 Then ask: *"Add sound effects to my game: jump, coin, hit and game over."*
 
+## Hear and swap the sounds while you play
+
+An agent cannot hear, so the last word is yours. For web games the answer includes a script that puts a Sounds button in the corner of your game:
+
+```bash
+mkdir -p sounds && curl -fsSo sounds/picker.js https://anvolworks.com/games/picker.js
+```
+
+```html
+<script src="sounds/picker.js" data-set="style=retro&want=jump,coin,game over"></script>
+```
+
+Put the line before your other scripts. Press "Sounds · Share", pick another take, and the game uses it at once; "Copy for my agent" turns your picks into a message for your coding agent. The button shows only when the page is opened from a file or from localhost, and asks the network for nothing until you press it. Takes marked Real are rough copies from the paid full library. "Put my game online" copies a message that has your agent publish the game with [Game Link](https://anvolworks.com/game-link), free for 7 days. Delete the line to remove it.
+
 ## One line, no download
 
 Also works in Claude chats and artifacts, which block sounds from other sites but allow npm files. Put this before your game script:

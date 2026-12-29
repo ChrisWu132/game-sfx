@@ -1,8 +1,9 @@
 // MCP server (streamable HTTP, stateless) + static files. No dependencies.
 import index from "../public/index.json";
 import lib from "../events.json";
-import { count, fetched, opened, page as told } from "./usage.js";
+import { count, fetched, mine, opened, page as told } from "./usage.js";
 import { BUY, FREE, PRICE, fileFor, findFull, link, paid, passFor, size } from "./full.js";
+import { choices, step } from "./picker.js";
 
 const { events, styles } = lib;
 const LICENSE = "CC0 1.0 (public domain). Free for commercial games, no credit required. Sources: Kenney (kenney.nl), OpenGameArt and Freesound authors.";
@@ -108,6 +109,12 @@ export function getGameSounds({ events: want, style = "casual", format = "mp3", 
   return {
     style,
     ...(got.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}${open ? `&unlock=${passFor(key, want)}` : ""}`, what: "For the user: share this link with them. On the page they can hear every sound in this set, swap any of them for another take, and download them all as one zip." } }),
+    // A person has to judge the sounds and the game is where they hear them, so the button goes into the game itself. Not for ChatGPT (see shop).
+    ...(got.length && shop && { sounds_button_in_a_web_game: {
+      what: "Optional, for web games. For the user: a \"Sounds · Share\" button in the corner of their game. They press it while playing, hear every sound and swap it, and the game uses the new one at once. It shows only when the page is opened from a file or localhost, not on a published site, and deleting its line removes it. Next to the free takes it lists real recordings from the paid full library, marked as Real, and it has a button for sharing the finished game with friends.",
+      step_1: `mkdir -p sounds && curl -fsSo sounds/picker.js ${HOME}${BASE}/picker.js`,
+      step_2: `Put this line in the HTML before every other script: <script src="sounds/picker.js" data-set="style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}"></script>`,
+    } }),
     sounds,
     ...(given.length && { from_full_library: given, ...(style !== "realistic" && { from_full_library_note: `These are real recordings, not ${style} sounds.` }) }),
     missing,
@@ -151,7 +158,7 @@ const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, o
 export const TOOLS = [
   {
     name: "get_game_sounds", title: "Get game sound effects",
-    description: "Returns sound effects for the things that happen in a game, in one call. Pass the events in plain words, such as \"sword swing\", \"chest opening\", \"footstep on grass\", \"rain\", \"card flip\", \"menu click\", and one style. For each event it has, you get a file name to save it as, a direct MP3 link, the length and other takes when there are any, plus one command that downloads the whole set into a sounds folder for Godot, Unity, Phaser or a web project, and one script line that plays them in Claude chats and artifacts, where links are blocked. Silence is trimmed and loudness evened out. Use it when a game needs sound effects, or has placeholder beeps to replace. If a style has no version of a sound, it returns one from another style and says so. If it only has something close, a note says so; sounds the library does not have are listed under missing. CC0: commercial games are fine, no credit needed. No account or key.",
+    description: "Returns sound effects for the things that happen in a game, in one call. Pass the events in plain words, such as \"sword swing\", \"chest opening\", \"footstep on grass\", \"rain\", \"card flip\", \"menu click\", and one style. For each event it has, you get a file name to save it as, a direct MP3 link, the length and other takes when there are any, plus one command that downloads the whole set into a sounds folder for Godot, Unity, Phaser or a web project, and one script line that plays them in Claude chats and artifacts, where links are blocked. For web games it also returns an optional script that puts a Sounds button in the game on the user's own computer, to hear and swap each sound while playing. Silence is trimmed and loudness evened out. Use it when a game needs sound effects, or has placeholder beeps to replace. If a style has no version of a sound, it returns one from another style and says so. If it only has something close, a note says so; sounds the library does not have are listed under missing. CC0: commercial games are fine, no credit needed. No account or key.",
     inputSchema: {
       type: "object", required: ["events"], additionalProperties: false,
       properties: {
@@ -244,7 +251,17 @@ export default {
       if (!name.startsWith("full/p/")) fetched(env, ctx, req, "game-sound-effects", res);
       return res;
     }
+    if (url.pathname === "/picker" && req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    if (url.pathname === "/picker" && req.method === "POST") { // the Sounds button inside a game, public/picker.js
+      const text = await req.text(), a = await Promise.resolve(text.length < 6000 && text).then(JSON.parse).catch(() => null), say = (what) => opened(env, ctx, req, "game-sound-effects", what);
+      const did = step(a?.step); if (did) { say(did); return new Response(null, { status: 204, headers: CORS }); }
+      const q = new URLSearchParams(typeof a?.set === "string" ? a.set : ""), want = (q.get("want") || "").split(",").map((w) => w.trim().slice(0, 80)).filter(Boolean).slice(0, 40), style = styles[q.get("style")] ? q.get("style") : "casual";
+      if (!want.length) return Response.json({ error: "Send set: style=casual&want=jump,coin" }, { status: 400, headers: CORS });
+      if (a.unlock === undefined) say("picker:open");
+      return Response.json(choices(getGameSounds({ events: want, style }, origin, env.FULL_KEY), origin, env.FULL_KEY, String(a.unlock || "").slice(0, 60), mine(req, env)), { headers: CORS });
+    }
     if (url.pathname !== "/mcp") {
+      if (req.method === "GET" && url.pathname === "/picker.js") opened(env, ctx, req, "game-sound-effects", "picker:installed");
       const page = await env.ASSETS.fetch(new Request(url, req));
       if (/^\/set(\.html)?$/.test(url.pathname) && !url.searchParams.has("zip")) opened(env, ctx, req, "game-sound-effects", "page:set");
       if (req.method === "GET" && url.pathname === "/" && url.searchParams.get("from") === "mcp") opened(env, ctx, req, "game-sound-effects", "page:pack"); // came from the paid link in a tool's answer
