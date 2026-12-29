@@ -12,11 +12,11 @@ const S = "https://anvolworks.com/games", full = Object.keys(JSON.parse(readFile
 // D1 as far as we use it, over node:sqlite.
 const d1 = (db) => { const st = (q, v = []) => ({ bind: (...x) => st(q, x), run: async () => ({ meta: { changes: Number(db.prepare(q).run(...v).changes) } }), all: async () => ({ results: db.prepare(q).all(...v) }), first: async () => db.prepare(q).get(...v) ?? null, go: () => /^\s*SELECT/i.test(q) ? { results: db.prepare(q).all(...v) } : { meta: { changes: Number(db.prepare(q).run(...v).changes) } } });
   return { prepare: (q) => st(q.replace(/\?(\d)/g, "?$1")), batch: async (all) => { db.exec("BEGIN"); try { const r = all.map((s) => s.go()); db.exec("COMMIT"); return r; } catch (e) { db.exec("ROLLBACK"); throw e; } } }; };
-let db, usage, env, box, waits, mailUp;
+let db, usage, env, box, list, waits, mailUp;
 beforeEach(() => {
   db = new DatabaseSync(":memory:"); db.exec(readFileSync(new URL("../accounts.sql", import.meta.url), "utf8")); usage = new DatabaseSync(":memory:"); usage.exec("CREATE TABLE usage (day TEXT, server TEXT, ours INTEGER, client TEXT, what TEXT, n INTEGER NOT NULL, PRIMARY KEY (day, server, ours, client, what))");
-  box = []; waits = []; mailUp = true;
-  env = { FULL_KEY: "k", ACCOUNTS: d1(db), USAGE: d1(usage), SITE: S, PAY_URL: "https://pay.example/x", PAY_LINK: "plink_1", PAY_LIVE: "true", STRIPE_HOOK: "whsec", OUR_ADDRESS: "192.0.2.7", MAIL: { fetch: async (u, i) => { if (!mailUp) return Response.json({ later: true }); box.push(JSON.parse(i.body)); return Response.json({ sent: true }); } } };
+  box = []; list = []; waits = []; mailUp = true;
+  env = { FULL_KEY: "k", ACCOUNTS: d1(db), USAGE: d1(usage), SITE: S, PAY_URL: "https://pay.example/x", PAY_LINK: "plink_1", PAY_LIVE: "true", STRIPE_HOOK: "whsec", OUR_ADDRESS: "192.0.2.7", MAIL: { fetch: async (u, i) => { if (!mailUp) return Response.json({ later: true }); const a = JSON.parse(i.body); if (a.list) { list.push(a); return Response.json({ saved: true }); } box.push(a); return Response.json({ sent: true }); } } };
 });
 const go = async (url, init) => { const r = await worker.fetch(new Request(url, init), env, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits); return r; };
 const get = async (args, base = S, headers = {}) => (await (await go(`${base}/mcp`, { method: "POST", headers: { "user-agent": "Claude-User", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_game_sounds", arguments: args } }) })).json()).result.structuredContent;
@@ -46,6 +46,16 @@ test("email, code, and the rest comes; the account value alone, or the link alon
   assert.match(await text(post(link, { code: code.slice(0, 3) + " " + code.slice(3) }, cookie)), /You are signed in/);
   const all = await get({ events: full.slice(0, 6), account }); assert.equal(n(all), 6); assert.match(all.free_recordings, /^3 of 30 used/); assert.equal((await get({ events: full.slice(0, 6), account })).free_recordings, all.free_recordings, "asking again costs nothing"); assert.match(all.listen.url, /unlock=SET-/);
   const kept = JSON.stringify(["accounts", "tickets", "codes", "grants"].map((t) => db.prepare(`SELECT * FROM ${t}`).all())); assert.ok(!/ann|gmail/i.test(kept.replaceAll(full[3], "")) && !kept.includes(account) && !kept.includes(new URL(link).searchParams.get("l")) && !kept.includes(`"${code}"`));
+});
+test("the box for news is empty at first; who leaves it empty is on no list, and gets just as much", async () => {
+  const { link, account } = await ask(), html = await text(go(link)); assert.match(html, /<input type="checkbox" name="news" value="1">Email me when new sounds are added, at most once a month\./); assert.ok(!/ checked/.test(html));
+  const s = await start(link); assert.equal((await post(link, { code: s.code, news: "ann@example.com" }, s.cookie)).status, 400, "it cannot be added on the way"); assert.match(await text(post(link, { code: s.code }, s.cookie)), /You are signed in/); assert.deepEqual(list, []); assert.equal(n(await get({ events: full.slice(0, 6), account })), 6);
+});
+test("who ticks it is on the list only after the right code, with the address that got the code", async () => {
+  const { link, account } = await ask(), r = await post(link, { email: "Ann.Lee+x@Example.com", news: "1" }), cookie = cookies(r), { code } = box[0].data, email = "ann.lee+x@example.com"; assert.ok((await text(r)).includes(`name="news" value="${email}"`));
+  const wrong = await post(link, { code: String((Number(code) + 1) % 1e6).padStart(6, "0"), news: email }, cookie); assert.equal(wrong.status, 400); assert.ok((await text(wrong)).includes(`name="news" value="${email}"`)); assert.equal((await post(link, { code, news: "eve@example.com" }, cookie)).status, 400, "another address"); assert.deepEqual(list, []);
+  assert.ok(!/lee/i.test(JSON.stringify(["accounts", "tickets", "codes"].map((t) => db.prepare(`SELECT * FROM ${t}`).all()))));
+  assert.match(await text(post(link, { code, news: email }, cookie)), /We will email you when new sounds are added/); assert.deepEqual(list, [{ list: "game-sounds-sign-in", email, came: "/games/signin", ours: 0 }]); assert.equal(n(await get({ events: full.slice(0, 6), account })), 6);
 });
 test("one person has one free amount, however the address is spelled", async () => {
   await enter("a.nn@gmail.com"); await enter("ANN+games@googlemail.com"); await enter("ann@example.com"); assert.equal(db.prepare("SELECT COUNT(*) n FROM accounts").get().n, 2);
