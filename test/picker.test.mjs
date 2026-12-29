@@ -23,9 +23,8 @@ test("nonsense is refused, known steps are counted", async () => {
   for (const b of ["", "nope", "null", "[]", { set: 5 }, { set: "style=retro" }, { step: "drop table" }]) assert.equal((await post(b)).status, 400, JSON.stringify(b));
   assert.equal((await post({ step: "pay" })).status, 204);
 });
-test("the answer says where to share the game, but not on the address for ChatGPT", () => {
-  const what = (origin) => getGameSounds({ events: ["jump"] }, origin, K).listen.what;
-  assert.match(what("https://anvolworks.com/games"), /link their friends can play/); assert.doesNotMatch(what("https://games.anvolworks.com"), /friends/);
+test("the answer tells what the page does, and names no other product of ours", () => {
+  const { listen, ...rest } = getGameSounds({ events: ["jump"] }, "https://anvolworks.com/games", K); assert.match(listen.what, /volume of each sound/); assert.doesNotMatch(JSON.stringify([listen, rest]), /friends|game-link/);
 });
 test("the page and the button hand over the same message", () => {
   const text = (f) => /ONLINE = `([^`]*)`/.exec(readFileSync(new URL("../public/" + f, import.meta.url), "utf8"))[1]; assert.equal(text("set.html"), text("picker.js"));

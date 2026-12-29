@@ -108,7 +108,7 @@ export function getGameSounds({ events: want, style = "casual", format = "mp3", 
   const uniq = [...new Map(sounds.map((s) => [s.save_as, s])).values()];
   return {
     style,
-    ...(got.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}${open ? `&unlock=${passFor(key, want)}` : ""}`, what: "For the user: share this link with them. On the page they can hear every sound in this set, swap any of them for another take, and download them all as one zip." + (shop ? " When a web game is done, the same page is where they turn it into a link their friends can play." : "") } }),
+    ...(got.length && { listen: { url: `${HOME}${BASE}/set?style=${style}&want=${want.map((w) => encodeURIComponent(w.replace(/,/g, " "))).join(",")}${open ? `&unlock=${passFor(key, want)}` : ""}`, what: "For the user: share this link with them. How loud each sound should be, and whether it fits, can only be judged by ear while playing. On the page they hear every sound in this set, swap any of them for another take, get a button for their web game that sets the volume of each sound while they play, and download them all as one zip." } }),
     sounds,
     ...(given.length && { from_full_library: given, ...(style !== "realistic" && { from_full_library_note: `These are real recordings, not ${style} sounds.` }) }),
     missing,

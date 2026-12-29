@@ -14,7 +14,7 @@
 .play{width:48px;height:48px;border:0;border-radius:10px;background:var(--desk);cursor:pointer}.play svg{width:16px;height:16px;fill:#f0eadd;display:block;margin:auto}.play:hover{background:var(--key)}
 .name{font-weight:500;overflow-wrap:anywhere}.name small{display:block;font-weight:400}.wave{width:100%;height:32px;fill:#b3a88f}.on .wave{fill:var(--key)}
 .swap{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);font:500 15px/1 "Instrument Sans",sans-serif;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}.swap[hidden]{display:none}.swap:hover{background:var(--raise)}
-.next{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;padding:24px 28px;background:var(--card);border-radius:12px}.next>div{display:grid;gap:10px;align-content:space-between;justify-items:start}.next h2{font-size:22px;line-height:1.25;letter-spacing:-.01em}@media(max-width:760px){.next{grid-template-columns:1fr;gap:32px;padding:20px}.next .btn{width:100%}.next>div+div{display:none}}
+.next{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;padding:24px 28px;background:var(--card);border-radius:12px}.next>div{display:grid;gap:10px;align-content:space-between;justify-items:start}.next h2{font-size:22px;line-height:1.25;letter-spacing:-.01em}@media(max-width:760px){.next{grid-template-columns:1fr;gap:32px;padding:20px}.next .btn{width:100%}.next>div:first-child{display:none}}
 .tell{margin-top:40px;display:grid;gap:12px}.tell[hidden]{display:none}
 @media(min-width:861px){#hear{grid-template-columns:1fr 1fr;gap:64px!important}}@media(max-width:640px){.list li{grid-template-columns:48px minmax(0,1fr) auto}.wave{display:none}}</style>
 
@@ -23,8 +23,8 @@
 <h1 id="title">Your game's sounds</h1>
 <p class="lead" style="margin-top:16px">Play each one. If it is not right, try another take or another style, then download the set.</p>
 <div class="bar"><div class="styles" id="styles" role="group" aria-label="Style"></div><button class="btn" id="zip" disabled>Download all (.zip)</button><button class="btn quiet" id="all" disabled>Play all</button></div>
-<div class="next"><div><h2>Friends can play your game from a link</h2><p class="soft">They need no account, and their scores go on a top 10 board. Free for 7 days, then $9 once keeps it for a year. <a href="/game-link?from=set">See what friends get</a></p><button class="btn" id="online" type="button">Copy the message for my agent</button></div>
-<div><h2>Set the volumes inside your game</h2><p class="soft">Your agent adds a Sounds button to the game on your computer. You play, press it, and change what is too loud or does not fit.</p><button class="btn quiet" id="install" type="button">Copy the message for my agent</button></div></div>
+<div class="next"><div><h2>Set the volumes inside your game</h2><p class="soft">Your agent adds a Sounds button to the game on your computer. You play, press it, and change what is too loud or does not fit.</p><button class="btn quiet" id="install" type="button">Copy the message for my agent</button></div>
+<div><h2>Friends can play your game from a link</h2><p class="soft">They need no account, and their scores go on a top 10 board. Free for 7 days, then $9 once keeps it for a year. <a href="/game-link?from=set">See what friends get</a></p><button class="btn" id="online" type="button">Copy the message for my agent</button></div></div>
 <p class="soft" id="status" role="status" style="margin-top:16px">Loading the set</p>
 <ul class="list" id="list"></ul>
 <div class="tell" id="tell" hidden><h3>Give your changes to your agent</h3><div class="code"><pre id="msg"></pre><button type="button" id="copy">Copy</button></div></div>
@@ -93,7 +93,9 @@ const LINK = "https://anvolworks.com/game-link", ONLINE = `Put this game online 
 2. One .html file: curl -sS --data-binary @game.html ${LINK}/upload
    A folder with index.html: (cd FOLDER && tar -czf - --format=ustar --exclude='.?*' --exclude=node_modules *) | curl -sS --data-binary @- ${LINK}/upload
 3. Give me the link for my friends and my private page.`;
-const hand = (b, text, step) => navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied. Paste it to your agent"; fetch("/games/picker", { method: "POST", body: JSON.stringify({ step }) }).catch(() => {}); }, () => { b.textContent = "Could not copy"; });
+const hand = (b, text, step) => navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied. Paste it to your agent"; tell(step); }, () => { b.textContent = "Could not copy"; });
+const tell = (step) => fetch("/games/picker", { method: "POST", body: JSON.stringify({ step }) }).catch(() => {});
+for (const e of ["pointermove", "touchstart", "keydown"]) addEventListener(e, () => { tell.hand || tell("set-hand"); tell.hand = 1; }, { passive: true }); // a person, not a program that opens links
 $("#online").onclick = (e) => hand(e.currentTarget, ONLINE, "set-share");
 $("#install").onclick = (e) => hand(e.currentTarget, `Add a Sounds button to my web game, so I can hear each sound, set its volume and swap it while I play. It shows only when the page is opened from a file or localhost.
 1. mkdir -p sounds && curl -fsSo sounds/picker.js https://anvolworks.com/games/picker.js
