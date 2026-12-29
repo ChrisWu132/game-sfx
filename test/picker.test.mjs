@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 registerHooks({ resolve: (s, c, n) => s.endsWith(".json") ? { ...n(s, { ...c, importAttributes: { type: "json" } }), importAttributes: { type: "json" } } : n(s, c) });
 const { default: app, getGameSounds } = await import("../src/worker.js"), { codeFor, link } = await import("../src/full.js");
@@ -22,8 +23,10 @@ test("nonsense is refused, known steps are counted", async () => {
   for (const b of ["", "nope", "null", "[]", { set: 5 }, { set: "style=retro" }, { step: "drop table" }]) assert.equal((await post(b)).status, 400, JSON.stringify(b));
   assert.equal((await post({ step: "pay" })).status, 204);
 });
-test("the answer offers the button, but not on the address for ChatGPT", () => {
-  const b = getGameSounds({ events: ["jump", "a, \"b\" coin"], style: "retro" }, "https://anvolworks.com/games", K).volume_and_fit_by_ear;
-  assert.match(b.step_2, /data-set="style=retro&want=jump,[^"]*"><\/script>$/); assert.match(b.what, /paid full library/); assert.match(b.what, /localhost/);
-  assert.equal(getGameSounds({ events: ["jump"] }, "https://games.anvolworks.com", K).volume_and_fit_by_ear, undefined);
+test("the answer says where to share the game, but not on the address for ChatGPT", () => {
+  const what = (origin) => getGameSounds({ events: ["jump"] }, origin, K).listen.what;
+  assert.match(what("https://anvolworks.com/games"), /link their friends can play/); assert.doesNotMatch(what("https://games.anvolworks.com"), /friends/);
+});
+test("the page and the button hand over the same message", () => {
+  const text = (f) => /ONLINE = `([^`]*)`/.exec(readFileSync(new URL("../public/" + f, import.meta.url), "utf8"))[1]; assert.equal(text("set.html"), text("picker.js"));
 });

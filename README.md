@@ -24,7 +24,7 @@ Then ask: *"Add sound effects to my game: jump, coin, hit and game over."*
 
 ## Hear and swap the sounds while you play
 
-An agent cannot hear, so the last word is yours. For web games the answer includes a script that puts a Sounds button in the corner of your game:
+An agent cannot hear, so the last word is yours. For web games there is a script that puts a Sounds button in the corner of your game. The page your agent links to has a message that adds it, or do it yourself:
 
 ```bash
 mkdir -p sounds && curl -fsSo sounds/picker.js https://anvolworks.com/games/picker.js

@@ -1,7 +1,7 @@
 // What the Sounds button inside a game (public/picker.js) shows: for each event the free takes, then the real recordings in the full library.
 import { findFull, link, paid } from "./full.js";
 const PAY = "https://buy.stripe.com/9B6fZ9eKD8W6h2S9WQbZe07";
-const STEPS = ["swap", "loud", "real", "pay", "copy", "code", "share"]; // what the panel reports, nothing else is counted
+const STEPS = ["swap", "loud", "real", "pay", "copy", "code", "share", "set-share", "set-install"]; // what the panel and the page for a set report, nothing else is counted
 
 // Events whose name finds a recording of something else: a bow for a gunshot, an electric razor for a spark.
 const OTHER = new Set("gunshot electric crow sprinkle hiss generator engine hit jump coin arrow breath whoosh cloth fridge item_pickup shield monkey leaves".split(" "));
