@@ -34,7 +34,7 @@ mkdir -p sounds && curl -fsSo sounds/picker.js https://anvolworks.com/games/pick
 <script src="sounds/picker.js" data-set="style=retro&want=jump,coin,game over"></script>
 ```
 
-Put the line before your other scripts. Press "Sounds · Share", pick another take, and the game uses it at once; "Copy for my agent" turns your picks into a message for your coding agent. The button shows only when the page is opened from a file or from localhost, and asks the network for nothing until you press it. Takes marked Real are rough copies from the paid full library. "Put my game online" copies a message that has your agent publish the game with [Game Link](https://anvolworks.com/game-link), free for 7 days. Delete the line to remove it.
+Put the line before your other scripts. Press "Sounds · Share", set a volume or pick another take, and the game uses it at once; "Copy for my agent" turns your picks into a message for your coding agent. The button shows only when the page is opened from a file or from localhost, and asks the network for nothing until you press it. Takes marked Real are rough copies from the paid full library. "Put my game online" copies a message that has your agent publish the game with [Game Link](https://anvolworks.com/game-link), free for 7 days. Delete the line to remove it.
 
 ## One line, no download
 

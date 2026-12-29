@@ -23,7 +23,7 @@ test("nonsense is refused, known steps are counted", async () => {
   assert.equal((await post({ step: "pay" })).status, 204);
 });
 test("the answer offers the button, but not on the address for ChatGPT", () => {
-  const b = getGameSounds({ events: ["jump", "a, \"b\" coin"], style: "retro" }, "https://anvolworks.com/games", K).sounds_button_in_a_web_game;
+  const b = getGameSounds({ events: ["jump", "a, \"b\" coin"], style: "retro" }, "https://anvolworks.com/games", K).volume_and_fit_by_ear;
   assert.match(b.step_2, /data-set="style=retro&want=jump,[^"]*"><\/script>$/); assert.match(b.what, /paid full library/); assert.match(b.what, /localhost/);
-  assert.equal(getGameSounds({ events: ["jump"] }, "https://games.anvolworks.com", K).sounds_button_in_a_web_game, undefined);
+  assert.equal(getGameSounds({ events: ["jump"] }, "https://games.anvolworks.com", K).volume_and_fit_by_ear, undefined);
 });
