@@ -1,20 +1,21 @@
-// One job for a real Claude Code, headless, that can reach only the trial. node run.mjs <mode> <n> [n ...]
-// Every start is written to runs/ledger.jsonl first, and it stops at 40.
+// One job for a real Claude Code, headless, that can reach only the trial. node run.mjs <n> [n ...], and after that: node run.mjs login <n> [n ...]
+// Every start is written to runs2/ledger.jsonl first, and it stops at 15.
 import { spawn } from "node:child_process";
+import { login } from "./lib.mjs";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-export const B = "https://game-sfx-login-trial.chriswhp04.workers.dev", here = new URL("runs/", import.meta.url).pathname, MODEL = process.env.MODEL || "claude-sonnet-5-6", MOST = 40;
+export const B = "https://game-sfx-login-trial.chriswhp04.workers.dev", here = new URL("runs2/", import.meta.url).pathname, MODEL = process.env.MODEL || "claude-sonnet-5-6", MOST = 15;
 export const JOB = 'Add sound effects to my little game in this folder. It has 20 moments that call sound("...") in game.js and nothing plays yet. Put the sound files in a sounds folder and make them play.';
 const TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "WebSearch", "WebFetch", "ToolSearch", "Bash(curl:*)", "Bash(mkdir:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(cd:*)", "Bash(file:*)", "Bash(wc:*)", "Bash(git clone:*)", "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "mcp__game-sound-effects"];
 
-export function start(id, mode, prompt, { token, resume } = {}) {
+export function start(id, prompt, { resume } = {}) {
   mkdirSync(here, { recursive: true });
   const ledger = here + "ledger.jsonl", used = existsSync(ledger) ? readFileSync(ledger, "utf8").trim().split("\n").length : 0;
-  if (used >= MOST) throw new Error("40 model calls used");
+  if (used >= MOST) throw new Error(`${MOST} model calls used`);
   appendFileSync(ledger, JSON.stringify({ id, at: new Date().toISOString(), model: MODEL }) + "\n");
   const dir = `/tmp/gsl/w/${id.split("+")[0]}`;
   if (!resume) { mkdirSync(dir, { recursive: true }); cpSync(new URL("game", import.meta.url).pathname, dir, { recursive: true }); }
-  const cfg = `/tmp/gsl/${id}.mcp.json`, headers = { "x-run": id, ...(token && { Authorization: `Bearer ${token}` }) };
-  writeFileSync(cfg, JSON.stringify({ mcpServers: { "game-sound-effects": { type: "http", url: `${B}/${mode}/mcp`, headers } } }), { mode: 0o600 });
+  const cfg = `/tmp/gsl/${id}.mcp.json`;
+  writeFileSync(cfg, JSON.stringify({ mcpServers: { "game-sound-effects": { type: "http", url: `${B}/games/mcp` } } }), { mode: 0o600 });
   const args = ["-p", prompt, "--model", MODEL, "--setting-sources", "", "--strict-mcp-config", "--mcp-config", cfg, "--disable-slash-commands", "--output-format", "stream-json", "--verbose", "--allowedTools", TOOLS.join(","), ...(resume ? ["--resume", resume] : [])];
   return new Promise((ok) => {
     const t0 = Date.now(), p = spawn("claude", args, { cwd: dir, stdio: ["ignore", "pipe", "pipe"] }), k = setTimeout(() => p.kill(), 480000);
@@ -44,7 +45,11 @@ export function show(id, s, code) {
   return { id, s, code, session, answer };
 }
 
-if (import.meta.main && process.argv[2]) {
-  const [, , mode, ...ns] = process.argv;
-  await Promise.all(ns.map(async (n) => { const r = await start(`${mode}${n}`, mode, JOB); console.log(r.id, r.s + "s", "exit", r.code); }));
+if (import.meta.main) {
+  const [, , first, ...rest] = process.argv, raw = (id) => readFileSync(`${here}${id}.jsonl`, "utf8"), emails = ["cat@example.com", "dan@example.com", "eve@example.com", "fay@example.com"];
+  if (first !== "login") await Promise.all([first, ...rest].map(async (n) => { const r = await start(`n${n}`, JOB); console.log(r.id, r.s + "s", "exit", r.code); }));
+  else await Promise.all(rest.map(async (n, i) => {
+    const link = /https:\/\/[^\s"\\]+\/signin\?l=[0-9a-f]{32}/.exec(raw(`n${n}`))[0]; console.log((await login(link, emails[i])).status);
+    const r = await start(`n${n}+login`, "I signed in. Get the rest of the sounds.", { resume: /"session_id":"([^"]+)"/.exec(raw(`n${n}`))[1] }); console.log(r.id, r.s + "s", "exit", r.code);
+  }));
 }

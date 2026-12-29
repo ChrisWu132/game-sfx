@@ -2,4 +2,5 @@ node_modules/
 .wrangler/
 js/
 trial/.dev.vars
-trial/runs/
+trial/runs*/
+before.json

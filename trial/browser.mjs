@@ -1,0 +1,18 @@
+// The sign-in and payment pages in a real Chrome, typed and clicked, at the width of a phone. Pictures go to the folder named as the first argument.
+import { spawn } from "node:child_process"; import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+import { get, letters } from "./lib.mjs";
+const to = process.argv[2], who = process.argv[3] || "bob@example.com", home = mkdtempSync(join(tmpdir(), "chrome-")), full = Object.keys(JSON.parse(readFileSync(new URL("../full.json", import.meta.url), "utf8")));
+const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${home}`, "--no-first-run", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+const port = await new Promise((ok) => { let e = ""; chrome.stderr.on("data", (d) => { e += d; const m = /ws:\/\/127\.0\.0\.1:(\d+)/.exec(e); if (m) ok(m[1]); }); });
+const ws = new WebSocket((await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page").webSocketDebuggerUrl); await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const wait = new Map(); ws.addEventListener("message", (m) => { const d = JSON.parse(m.data); wait.get(d.id)?.(d.result); });
+const cdp = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); }), js = async (e) => (await cdp("Runtime.evaluate", { expression: e, returnByValue: true })).result.value, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const title = async (not) => { for (let i = 0; i < 40; i++) { await sleep(150); const t = await js("document.readyState === 'complete' && document.querySelector('h1')?.textContent"); if (t && t !== not) return t; } return "(nothing new)"; };
+const shot = async (name) => writeFileSync(join(to, `${name}.png`), Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).data, "base64")), type = async (field, text) => { await js(`document.querySelector('${field}').focus()`); await cdp("Input.insertText", { text }); }, press = () => js("document.querySelector('form button').click()");
+await cdp("Page.enable"); await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+const ask = async () => { const r = await get({ events: full.slice(0, 12) }); return [r.sign_in.link_for_the_user, /acc-\w+/.exec(r.sign_in.what_to_do)[0]]; }, open = async (u) => { await cdp("Page.navigate", { url: "about:blank" }); await cdp("Page.navigate", { url: u }); return title(); };
+const [link, account] = await ask(); console.log("1", await open(link)); await shot("1-email"); await type("#email", who); await press(); console.log("2", await title("Get the rest of your sounds")); await shot("2-code");
+await type("#code", "000000"); await press(); await sleep(1200); console.log("3", await js("document.querySelector('[role=alert]')?.textContent")); await shot("3-wrong"); await type("#code", /^\d{6}/.exec((await letters(who))[0].subject)[0]); await press(); console.log("4", await title("Look in your email")); await shot("4-in");
+const [second] = await ask(); await open(second); await shot("5-again"); await press(); console.log("5", await title("Get the rest of your sounds"));
+for (const i of [12, 29, 46]) await get({ events: full.slice(i, i + 17), account }); const u = (await get({ events: full.slice(70, 76), account })).free_recordings_used_up; console.log("6", await open(/https:\S+\/pay\?for=\w+/.exec(u.for_the_user)[0])); await shot("6-pay");
+console.log("cookies a script can read:", JSON.stringify(await js("document.cookie"))); ws.close(); chrome.kill();

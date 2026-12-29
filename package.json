@@ -36,8 +36,5 @@
     "dev": "wrangler dev --port 8790",
     "prepack": "node build-npm.mjs",
     "version": "sed -i.bak \"s/\\\"version\\\": .*/\\\"version\\\": \\\"$npm_package_version\\\",/\" server.json && rm server.json.bak && git add server.json"
-  },
-  "devDependencies": {
-    "@cloudflare/workers-oauth-provider": "^1.5.0"
   }
 }

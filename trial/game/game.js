@@ -5,7 +5,7 @@ let coins = 0, day = 1, step = 0, left = 60, raining = false;
 // TODO: no sounds yet. Every moment that needs one already calls this with its name.
 function sound(name) {}
 
-const REPAIR = ["pick up item", "drawer opening", "wrench ratchet", "drill", "hammer hit", "spray can", "velcro strap", "drop item"];
+const REPAIR = ["pick up item", "tape peel", "wrench ratchet", "drill", "hammer hit", "vacuum cleaner", "velcro strap", "drop item"];
 
 function customerArrives() { sound("shop door bell"); sound("footstep"); step = 0; draw(); }
 function customerLeaves() { sound("door close"); setTimeout(customerArrives, 1200); }
@@ -18,7 +18,7 @@ function paid() {
   coins += 10; sound("cash register"); sound("receipt printer"); sound("coin");
   if (coins % 50 === 0) nextDay(); else customerLeaves();
 }
-function nextDay() { sound("broom sweep"); sound("level complete"); day++; left = 60; raining = day % 2 === 0; if (raining) sound("window rain"); customerLeaves(); }
+function nextDay() { sound("broom sweep"); sound("level complete"); day++; left = 60; raining = day % 2 === 0; if (raining) sound("radio tuning"); customerLeaves(); }
 function tick() { if (--left <= 10) sound("clock tick"); if (left <= 0) { sound("game over"); coins = 0; day = 1; left = 60; } draw(); }
 function draw() {
   g.clearRect(0, 0, 640, 360); g.fillStyle = "#c9a26b"; g.fillRect(120, 200, 400, 40);
