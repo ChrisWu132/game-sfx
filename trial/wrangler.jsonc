@@ -1,0 +1,19 @@
+{
+  // The trial only. No routes: it lives on workers.dev. The live tool is ../wrangler.jsonc.
+  "name": "game-sfx-login-trial",
+  "main": "../src/trial.js",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": "../public", "binding": "ASSETS", "run_worker_first": true },
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "vars": {
+    "FREE_PER_CALL": "12",
+    "FREE_PER_MONTH": "60",
+    "CONNECTOR_TEXT": "MCP server \"claude.ai Game Sound Effects\" needs to be connected in claude.ai (run /mcp to connect it)"
+  },
+  "r2_buckets": [{ "binding": "FULL", "bucket_name": "game-sounds-pack" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "game-sfx-login-trial", "database_id": "e158dcc9-697c-4dd8-a635-ce1e826079fb" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "ff5485321f7345158d3619ed1d9e1fc0" }]
+}
