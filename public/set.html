@@ -90,8 +90,8 @@ $("#all").onclick = () => { queue = [...set]; play(queue.shift()); };
 // The same text as in picker.js; a test keeps them equal.
 const LINK = "https://anvolworks.com/game-link", ONLINE = `Put this game online so my friends can play it, with a top 10 board. Use ${LINK} (no account, free for 7 days).
 1. Where a round ends, call window.gameLink?.score(points) once. The page around the game asks for the name and shows the board.
-2. One .html file: curl -sS --data-binary @game.html ${LINK}/upload
-   A folder with index.html: (cd FOLDER && tar -czf - --format=ustar --exclude='.?*' --exclude=node_modules *) | curl -sS --data-binary @- ${LINK}/upload
+2. One .html file: curl -sS --data-binary @game.html '${LINK}/upload?from=set'
+   A folder with index.html: (cd FOLDER && tar -czf - --format=ustar --exclude='.?*' --exclude=node_modules *) | curl -sS --data-binary @- '${LINK}/upload?from=set'
 3. Give me the link for my friends and my private page.`;
 const hand = (b, text, step) => navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied. Paste it to your agent"; tell(step); }, () => { b.textContent = "Could not copy"; });
 const tell = (step) => fetch("/games/picker", { method: "POST", body: JSON.stringify({ step }) }).catch(() => {});

@@ -57,8 +57,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #a33a
   const copy = (b, text, what) => navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied. Paste it to your agent"; count(what); }, () => { b.textContent = "Could not copy"; });
   const LINK = "https://anvolworks.com/game-link", ONLINE = `Put this game online so my friends can play it, with a top 10 board. Use ${LINK} (no account, free for 7 days).
 1. Where a round ends, call window.gameLink?.score(points) once. The page around the game asks for the name and shows the board.
-2. One .html file: curl -sS --data-binary @game.html ${LINK}/upload
-   A folder with index.html: (cd FOLDER && tar -czf - --format=ustar --exclude='.?*' --exclude=node_modules *) | curl -sS --data-binary @- ${LINK}/upload
+2. One .html file: curl -sS --data-binary @game.html '${LINK}/upload?from=picker'
+   A folder with index.html: (cd FOLDER && tar -czf - --format=ustar --exclude='.?*' --exclude=node_modules *) | curl -sS --data-binary @- '${LINK}/upload?from=picker'
 3. Give me the link for my friends and my private page.`;
   let data, code = "", hearing;
   async function hear(url, v = 1) { const c = ctx(); c.resume(); const b = await buffer(url); try { hearing?.stop(); } catch {} const s = (hearing = c.createBufferSource()); const g = c.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(c.destination); s.start(0, 0, 6); }
