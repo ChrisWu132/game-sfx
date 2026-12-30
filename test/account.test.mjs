@@ -113,5 +113,5 @@ test("a sound that waits says what the game has in its place, and the listen pag
   assert.match(gasp.now, /^crowd\.mp3, the closest/); assert.equal(last.now, "nothing");
   const l = new URL(r.sign_in.link_for_the_user).searchParams.get("l"); assert.equal(new URL(r.listen.url).searchParams.get("l"), l);
   assert.ok(!new URL((await get({ events: ["jump"] })).listen.url).searchParams.has("l"));
-  assert.match(readFileSync(new URL("../public/set.html", import.meta.url), "utf8"), /r\.sign_in\?\.waiting/);
+  const html = readFileSync(new URL("../public/set.html", import.meta.url), "utf8"); assert.match(html, /r\.sign_in\?\.waiting/); assert.ok(!html.includes("${location.href}"), "the text people copy must not carry the sign-in link");
 });

@@ -50,9 +50,10 @@ const rpc = (method, params) => fetch("/games/mcp?us=1", { method: "POST", heade
 const play = (s) => { document.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); s.li.classList.add("on"); player.src = path(s.takes[s.n]); player.play().catch(() => {}); };
 function quiet() { player.pause(); queue = []; document.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); } // hear.js calls this
 player.onended = () => { document.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); if (queue.length) play(queue.shift()); };
+const here = () => { const u = new URL(location.href); u.searchParams.delete("l"); return u.href; }; // what people copy goes without the sign-in link: whoever signs in with it gives their free sounds to this agent
 function changes() {
   const now = set.filter((s) => s.n), other = style !== first; $("#tell").hidden = !now.length && !other;
-  $("#msg").textContent = `Use ${other ? `the ${style} set from this page: ${location.href}` : "these sounds instead"}${now.length ? `${other ? " with" : ":"} ` + now.map((s) => `${s.file} = ${s.takes[s.n]}`).join(", ") : ""}`;
+  $("#msg").textContent = `Use ${other ? `the ${style} set from this page: ${here()}` : "these sounds instead"}${now.length ? `${other ? " with" : ":"} ` + now.map((s) => `${s.file} = ${s.takes[s.n]}`).join(", ") : ""}`;
 }
 function row(s) {
   const li = s.li = document.createElement("li"); li.innerHTML = '<button class="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg></button><div class="name"></div><svg class="wave" viewBox="0 0 110 28" preserveAspectRatio="none" aria-hidden="true"></svg><button class="swap"></button>';
