@@ -20,23 +20,28 @@ const date = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "long", d
 const person = (email) => { const [name, host] = email.split("@"), bare = name.split("+")[0] || name; return /^(gmail|googlemail)\.com$/.test(host) ? `${bare.replaceAll(".", "")}@gmail.com` : `${bare}@${host}`; };
 
 // ---- what the tool answers
+// For each sound that waits, now says what the game has in its place, so that the user hears about it where the AI lists the sounds. The listen page gets the link too (l): people do open that page.
+export function signInAnswer({ in_full_library_not_free: waiting, full_library_note, ...rest }, account, link, site) {
+  const now = (w) => { const s = rest.sounds.find((x) => x.event === w.event); return s ? `${s.save_as}, the closest common sound, not made for this` : "nothing"; };
+  return { sign_in: {
+    waiting: waiting.map(({ listen, ...w }) => ({ ...w, now: now(w) })),
+    why: `The first ${RULES.first} recordings from the full library in an answer are free for anyone. ${waiting.length} more fit this game. A free account gives ${RULES.free} more every ${RULES.days} days. All other sounds in this answer are ready to use now.`,
+    link_for_the_user: `${site}/signin?l=${link}`,
+    what_to_do: `Go on with the sounds in this answer. Where you tell the user which sounds the game has now, say for each event under waiting what plays there now and that a recording of the real thing is free at the link, and put the link right there, before your other notes. They type their email and a code, no password and no payment. After they say they have signed in, call get_game_sounds again with account "${account}" and the events under waiting. The same account works for their other games for ${RULES.account.days} days.`,
+  }, ...rest, ...(rest.listen && { listen: { ...rest.listen, url: `${rest.listen.url}&l=${link}` } }) };
+}
 /** → { out, known } or nothing when the plain answer is right. make(allowed) puts an answer together, see getGameSounds. known: 1 when the signed-in person is one of us. */
 export async function withAccount(env, args, make) {
   const now = Date.now(), a = typeof args.account === "string" && await sql(env, "SELECT a.*, EXISTS (SELECT 1 FROM payments WHERE account = a.id AND refunded IS NULL) AS paid FROM tickets t JOIN accounts a ON a.id = t.account WHERE t.ticket = ?1 AND t.bound > ?2", scramble(env, "ticket", args.account), now - RULES.account.days * DAY).first();
   if (a?.paid) return { out: make({ all: true }), known: a.ours };
   const plain = make({}), waiting = plain.in_full_library_not_free; if (!waiting) return null;
   if (!a) {
-    const { in_full_library_not_free, full_library_note, ...rest } = plain, account = `acc-${hex(16)}`, link = hex(16);
+    const account = `acc-${hex(16)}`, link = hex(16);
     await env.ACCOUNTS.batch([
       sql(env, "DELETE FROM tickets WHERE at < ?1", now - (RULES.account.days + 3) * DAY), sql(env, "DELETE FROM codes WHERE at < ?1", now - 3 * DAY),
       sql(env, "INSERT INTO tickets (ticket, link, at, waiting) VALUES (?1, ?2, ?3, ?4)", scramble(env, "ticket", account), scramble(env, "link", link), now, JSON.stringify(waiting.map((w) => w.save_as.replace(".mp3", "").replace(/_/g, " ")))), // names from our own library, not the words of the request
     ]);
-    return { out: { sign_in: {
-      waiting: waiting.map(({ listen, ...w }) => w),
-      why: `The first ${RULES.first} recordings from the full library in an answer are free for anyone. ${waiting.length} more fit this game. A free account gives ${RULES.free} more every ${RULES.days} days. All other sounds in this answer are ready to use now.`,
-      link_for_the_user: `${env.SITE}/signin?l=${link}`,
-      what_to_do: `Go on with the sounds in this answer. Give the user the link and say which sounds wait for it: they type their email and a code, no password and no payment. After they say they have signed in, call get_game_sounds again with account "${account}" and the events under waiting. The same account works for their other games for ${RULES.account.days} days.`,
-    }, ...rest } };
+    return { out: signInAnswer(plain, account, link, env.SITE) };
   }
   // Each recording counts once and stays theirs, so asking again for the same set costs nothing. A batch is one transaction: two calls at the same moment cannot go over the limit together.
   const files = [...new Set(waiting.map((w) => w.save_as))], r = await env.ACCOUNTS.batch([

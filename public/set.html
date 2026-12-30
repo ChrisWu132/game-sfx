@@ -43,7 +43,7 @@ const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.sea
 if (q.has("us")) $("#pack").href = $("#full").href = "/games/?set=1&us=1#pack";
 const want = [...new Set((q.get("want") || "jump,coin,hit,game over").split(",").map((s) => s.trim().slice(0, 80)).filter(Boolean))].slice(0, 40);
 const path = (u) => new URL(u).pathname, id = (u) => path(u).split(/\/sounds\/|\/full\//)[1].replace(".mp3", "");
-const us = q.has("us") ? "&us=1" : "";
+const us = q.has("us") ? "&us=1" : "", link = /^[0-9a-f]{32}$/.test(q.get("l")) ? q.get("l") : "";
 let style = q.get("style") || "casual", waves = {}, set = [], first = "", queue = [], turn = 0;
 const player = new Audio();
 const rpc = (method, params) => fetch("/games/mcp?us=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then((r) => r.json()).then((r) => r.result);
@@ -65,8 +65,12 @@ async function show() {
   player.pause(); queue = []; const used = {};
   set = [...r.sounds, ...(r.from_full_library || []).map((s) => ({ ...s, note: `Real recording: ${s.recording}` }))].map((s) => { const base = s.save_as.replace(".mp3", ""), k = used[base] = (used[base] || 0) + 1; return { ...s, n: 0, takes: [s.url, ...(s.alternates || [])].map((u) => us ? u : u.replace("?us=1", "")), file: base + (k > 1 ? "-" + k : "") + ".mp3" }; });
   $("#list").replaceChildren(...set.map(row)); $("#status").textContent = `${set.length} sound${set.length === 1 ? "" : "s"} in the ${style === "scifi" ? "sci-fi" : style} style`; $("#zip").disabled = $("#all").disabled = !set.length;
-  const more = r.in_full_library_not_free || []; $("#locked").hidden = !more.length; $("#why").textContent = `Three of your sounds came from the full library for free. It has these too. Listen to a rough copy here; after you buy, your agent gets the clean files, for this game and the next ones.`;
+  const wait = r.sign_in?.waiting || [], more = r.in_full_library_not_free || []; $("#locked").hidden = !more.length && !wait.length; $("#why").textContent = `Three of your sounds came from the full library for free. It has these too. Listen to a rough copy here; after you buy, your agent gets the clean files, for this game and the next ones.`;
   $("#more").replaceChildren(...more.map((s) => { const x = { ...s, n: 0, takes: [s.listen], note: `Real recording: ${s.recording}` }; return row(x); }));
+  if (wait.length) { // the link is the one the agent got, so signing in here opens the sounds for that agent
+    $("#locked h2").textContent = `${wait.length} more real recording${wait.length === 1 ? "" : "s"} for your game, free`; $("#why").textContent = `${wait.map((s) => label(s.event)).join(", ")}. ${link ? "Sign in with your email, then tell your agent. No password, no payment." : "Ask your agent for these sounds again. It gets a link where you sign in with your email, free."}`;
+    $("#more").style.display = more.length ? "" : "none"; $("#full").parentNode.hidden = !link; $("#full").textContent = "Sign in and get them"; $("#full").href = `/games/signin?l=${link}`; $("#list").before($("#locked"));
+  }
   $("#missing").hidden = !r.missing.length; $("#missing").textContent = "Not in the library yet: " + r.missing.join(", ") + ". We add what people ask for.";
   document.querySelectorAll("#styles button").forEach((b) => b.setAttribute("aria-pressed", b.value === style)); q.set("style", style); q.set("want", want.join(",")); history.replaceState(null, "", "?" + q); changes();
 }

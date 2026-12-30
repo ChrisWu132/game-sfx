@@ -107,3 +107,11 @@ test("every step is counted, ours apart, and only as a number", async () => {
   const p = /https:\S+\/pay\?for=\w+/.exec((await get({ events: full.slice(70, 76), account })).free_recordings_used_up.for_the_user)[0]; await go(p); assert.deepEqual(counted(), { "0 quota:fourth": 1, "0 quota:in": 1, "0 quota:link": 1, "0 quota:offer": 2, "0 quota:open": 1, "0 quota:out": 2, "0 quota:pay": 1, "0 rare:0": 1, "0 rare:16": 1, "0 rare:17": 2, "0 rare:5": 1, "0 rare:6": 1 }); // one name in the list is also a common sound
   const us = { headers: { "cf-connecting-ip": "192.0.2.7" } }, b = await ask(); await go(b.link, us); const s = await start(b.link, "us@example.com"); await post(b.link, { code: s.code }, s.cookie, us.headers); assert.equal(counted()["1 quota:open"], 1); assert.equal(counted()["1 quota:in"], 1);
 });
+
+test("a sound that waits says what the game has in its place, and the listen page carries the same sign-in link as the answer", async () => {
+  const r = await get({ events: [...full.slice(0, 3), "crowd gasp", full[5]], style: "realistic" }), [gasp, last] = r.sign_in.waiting;
+  assert.match(gasp.now, /^crowd\.mp3, the closest/); assert.equal(last.now, "nothing");
+  const l = new URL(r.sign_in.link_for_the_user).searchParams.get("l"); assert.equal(new URL(r.listen.url).searchParams.get("l"), l);
+  assert.ok(!new URL((await get({ events: ["jump"] })).listen.url).searchParams.has("l"));
+  assert.match(readFileSync(new URL("../public/set.html", import.meta.url), "utf8"), /r\.sign_in\?\.waiting/);
+});
